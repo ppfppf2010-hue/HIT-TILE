@@ -250,7 +250,9 @@ app.post('/push-purchase', async (req, res) => {
       BulkDatas: {
         UPLOAD_SER_NO: '1',
         IO_DATE: r.date,
-        ...(r.custCd ? { CUST_CD: r.custCd } : {}),
+        // 이카운트 SaveSale · SavePurchases의 거래처코드 필드명은 CUST(품목 · 견적 · 주문 API와 같음).
+        // 예전에 쓰던 CUST_CD만으로는 전표에 거래처 코드가 비어 들어갔다(2026-11-30 지오 11/30-4 · 11/30-8) → 둘 다 보낸다.
+        ...(r.custCd ? { CUST: r.custCd, CUST_CD: r.custCd } : {}),
         CUST_DES: r.custDes,
         WH_CD: r.whCd,
         PROD_CD: r.prodCd,
@@ -287,7 +289,9 @@ app.post('/push-sale', async (req, res) => {
       BulkDatas: {
         UPLOAD_SER_NO: '1',
         IO_DATE: r.date,
-        ...(r.custCd ? { CUST_CD: r.custCd } : {}),
+        // 이카운트 SaveSale · SavePurchases의 거래처코드 필드명은 CUST(품목 · 견적 · 주문 API와 같음).
+        // 예전에 쓰던 CUST_CD만으로는 전표에 거래처 코드가 비어 들어갔다(2026-11-30 지오 11/30-4 · 11/30-8) → 둘 다 보낸다.
+        ...(r.custCd ? { CUST: r.custCd, CUST_CD: r.custCd } : {}),
         CUST_DES: r.custDes,
         WH_CD: r.whCd,
         PROD_CD: r.prodCd,
@@ -311,6 +315,7 @@ app.post('/push-sale', async (req, res) => {
   }
 });
 
-app.get('/health', (req, res) => res.json({ ok: true }));
+// version: 서버에 어느 코드가 돌고 있는지 확인용(배포 뒤 curl /health 로 본다)
+app.get('/health', (req, res) => res.json({ ok: true, version: '2026-11-30-cust-site' }));
 
 app.listen(PORT, () => console.log('ecount relay listening on ' + PORT));
