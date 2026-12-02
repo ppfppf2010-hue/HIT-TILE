@@ -99,6 +99,8 @@
  if (action === 'list_sale_vendor_contacts') return handleListSaleVendorContacts();
  if (action === 'sale_check_vendor') return handleCheckSaleVendor(body);
  if (action === 'sale_vendor_upsert') return handleSaleVendorUpsert(body);
+ if (action === 'sale_vendor_fix') return handleSaleVendorFix(body);         // 판매거래처 이름 바꾸기 · 줄 지우기(기본 dryRun)
+ if (action === 'sale_vendor_compare') return handleSaleVendorCompare(body); // 이카운트 거래처리스트와 이름 대조(기본 보고만)
  if (action === 'sale_list') return handleSaleList(body);
  if (action === 'sale_sheet_delete_rows') return handleSaleSheetDeleteRows(body);
  if (action === 'import_ecount_sales') return handleImportEcountSales(body);

@@ -743,6 +743,127 @@ function handleSaleVendorUpsert(body) {
 }
 
 
+// ---- 판매거래처 이름 바꾸기 · 줄 지우기 (2026-12-03, 시트 이름이 이카운트 등록명과 달랐던 건) ----
+// action: 'sale_vendor_fix'
+// body: { dryRun (기본 true), renames: [{ from, to }], deletes: [name] }
+//  - sale_vendor_upsert는 줄 추가 · 같은 이름 줄 고치기만 돼서 이름을 바꾸거나 옛 줄을 지울 수 없었다.
+//  - 이름은 trim 후 정확히 같을 때만 고친다(비슷한 이름은 건드리지 않음). 순서: deletes -> renames.
+//  - rename의 to 이름 줄이 이미 있으면(같은 거래처가 두 줄) 이름을 덮어쓰지 않고 from 줄을 지운다(비어 있는 칸은 from 값으로 채움).
+//  - dryRun=true(기본)면 아무것도 쓰지 않고 무엇이 바뀌는지만 돌려준다. 판매입력 등 지난 전표 기록은 건드리지 않는다.
+function handleSaleVendorFix(body) {
+  const t = function (v) { return String(v == null ? '' : v).trim(); };
+  const dryRun = body.dryRun !== false;
+  const renames = Array.isArray(body.renames) ? body.renames : [];
+  const deletes = Array.isArray(body.deletes) ? body.deletes : [];
+  if (!renames.length && !deletes.length) throw new Error('renames 또는 deletes가 없습니다.');
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('다른 작업이 진행 중이에요. 잠시 후 다시 시도해주세요.');
+  try {
+    const sheet = setupSaleVendorSheet();
+    const lastRow = sheet.getLastRow();
+    const data = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, 5).getDisplayValues() : [];
+    const rowsOf = function (name) {
+      const out = [];
+      for (let i = 0; i < data.length; i++) if (t(data[i][0]) === name) out.push(i);
+      return out;
+    };
+    const plan = [];        // 사람이 읽는 변경 목록
+    const toDelete = {};    // data 인덱스 -> true
+    const toWrite = {};     // data 인덱스 -> 새 A~E
+
+    deletes.forEach(function (raw) {
+      const name = t(raw);
+      const hits = rowsOf(name);
+      if (!hits.length) { plan.push({ action: '지우기', name: name, result: '시트에 없음 - 건너뜀' }); return; }
+      if (hits.length > 1) { plan.push({ action: '지우기', name: name, result: '같은 이름 줄이 ' + hits.length + '개 - 건너뜀(직접 확인)' }); return; }
+      toDelete[hits[0]] = true;
+      plan.push({ action: '지우기', name: name, row: hits[0] + 2, before: data[hits[0]].slice(0, 5) });
+    });
+
+    renames.forEach(function (r) {
+      const from = t(r && r.from), to = t(r && r.to);
+      if (!from || !to || from === to) { plan.push({ action: '이름 바꾸기', from: from, to: to, result: 'from/to가 비었거나 같음 - 건너뜀' }); return; }
+      const fromHits = rowsOf(from).filter(function (i) { return !toDelete[i]; });
+      const toHits = rowsOf(to).filter(function (i) { return !toDelete[i]; });
+      if (!fromHits.length) { plan.push({ action: '이름 바꾸기', from: from, to: to, result: 'from 줄 없음 - 건너뜀' }); return; }
+      if (fromHits.length > 1 || toHits.length > 1) { plan.push({ action: '이름 바꾸기', from: from, to: to, result: '같은 이름 줄이 여러 개 - 건너뜀(직접 확인)' }); return; }
+      const fi = fromHits[0];
+      if (toHits.length === 1) {
+        // 같은 거래처가 두 줄: to 줄을 남기고(빈 칸만 from 값으로 채움) from 줄을 지운다.
+        const ti = toHits[0];
+        const merged = (toWrite[ti] || data[ti].slice(0, 5)).map(function (v, c) { return t(v) || (c === 0 ? to : t(data[fi][c])); });
+        toWrite[ti] = merged;
+        toDelete[fi] = true;
+        plan.push({ action: '합치기(옛 이름 줄 지움)', from: from, to: to, keepRow: ti + 2, deleteRow: fi + 2, after: merged });
+      } else {
+        const after = data[fi].slice(0, 5); after[0] = to;
+        toWrite[fi] = after;
+        plan.push({ action: '이름 바꾸기', from: from, to: to, row: fi + 2, after: after });
+      }
+    });
+
+    const result = { ok: true, dryRun: dryRun, changes: plan };
+    if (!dryRun) {
+      Object.keys(toWrite).forEach(function (k) {
+        if (toDelete[k]) return;
+        const range = sheet.getRange(Number(k) + 2, 1, 1, 5);
+        range.setNumberFormat('@');
+        range.setValues([toWrite[k]]);
+      });
+      // 아래 줄부터 지워야 줄 번호가 밀리지 않는다.
+      Object.keys(toDelete).map(Number).sort(function (a, b) { return b - a; }).forEach(function (i) { sheet.deleteRow(i + 2); });
+      SpreadsheetApp.flush();
+      result.deletedRows = Object.keys(toDelete).length;
+      result.writtenRows = Object.keys(toWrite).filter(function (k) { return !toDelete[k]; }).length;
+    }
+    return jsonOut(result);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---- 판매거래처 ↔ 이카운트 거래처리스트 대조 (2026-12-03) ----
+// action: 'sale_vendor_compare'
+// body: { vendors: [{ custCd, name, businessNo? }], apply (기본 false) }
+//  - 이카운트 OAPI에 거래처 목록 조회가 없어 6시간 자동 대조(runVendorSyncAll)는 건너뛰고 있다.
+//    그래서 PC가 이카운트 「거래처리스트」 엑셀을 내려받아 그 목록을 여기로 보낸다(토큰 0).
+//  - 같은 거래처코드(E열, 없으면 사업자번호 B열)인데 시트 이름(A열)이 이카운트 등록명과 다르면 「이름 다름」으로 모은다.
+//  - apply=false(기본): 목록만 돌려준다. apply=true: handleSaleVendorFix와 같은 방식으로 이름을 이카운트 등록명으로 맞춘다
+//    (등록명 줄이 이미 있으면 옛 이름 줄을 지움). 새 줄 추가 · 「못 찾음」 표시는 하지 않는다.
+function handleSaleVendorCompare(body) {
+  const t = function (v) { return String(v == null ? '' : v).trim(); };
+  const digits = function (v) { return String(v == null ? '' : v).replace(/\D/g, ''); };
+  const vendors = Array.isArray(body.vendors) ? body.vendors : [];
+  if (!vendors.length) throw new Error('vendors(이카운트 거래처 목록)가 없습니다.');
+  const byCode = {}, byBiz = {};
+  vendors.forEach(function (v) {
+    const name = t(v && v.name); if (!name) return;
+    const code = t(v.custCd), biz = digits(v.businessNo || v.custCd);
+    if (code) byCode[code] = name;
+    if (biz.length === 10) byBiz[biz] = name;
+  });
+
+  const sheet = setupSaleVendorSheet();
+  const lastRow = sheet.getLastRow();
+  const data = lastRow >= 2 ? sheet.getRange(2, 1, lastRow - 1, 5).getDisplayValues() : [];
+  const mismatches = [], notFound = [];
+  for (let i = 0; i < data.length; i++) {
+    const name = t(data[i][0]); if (!name) continue;
+    const code = t(data[i][4]), biz = digits(data[i][1]);
+    const ecName = (code && byCode[code]) || (biz.length === 10 && byBiz[biz]) || '';
+    if (!ecName) { if (code || biz) notFound.push({ row: i + 2, name: name, ecountCode: code }); continue; }
+    if (ecName !== name) mismatches.push({ row: i + 2, sheetName: name, ecountName: ecName, ecountCode: code });
+  }
+  const out = { ok: true, apply: body.apply === true, sheetRows: data.length, ecountVendors: vendors.length, mismatches: mismatches, notFound: notFound };
+  if (body.apply === true && mismatches.length) {
+    const res = handleSaleVendorFix({ dryRun: false, renames: mismatches.map(function (m) { return { from: m.sheetName, to: m.ecountName }; }) });
+    out.applied = JSON.parse(res.getContent());
+  }
+  return jsonOut(out);
+}
+
+
 // 이카운트 적요(REMARKS)는 특수문자(→ · — 등)가 있으면 「적요(특수문자)」 오류로 전표 전체가 저장되지 않는다
 // (2026-11-23 신당동 반품). 한글 · 영문 · 숫자 · 공백 · 기본 문장부호만 남긴다. 구글시트 기록은 그대로 둔다.
 function ecountSafeRemarks_(note) {

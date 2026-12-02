@@ -35,6 +35,7 @@ tools: Bash, Read, Grep, Glob
 - 판매는 신규 품목을 만들지 않는다. 품목이 없으면 품목등록담당에게 넘긴다.
 - 적요 공간명 관례: 공동(공용 · 거실)욕실 → **외욕실**, 안방욕실 → **내욕실**, 그 외 현관 · 주방 · 베란다 · 아트월 등 그대로.
 - 거래처는 판매거래처 시트 기준(`list_sale_vendor_names`). **시트에 없는 거래처는 클라우드가 웹앱 `sale_vendor_upsert`로 직접 넣는다**(대표님 11/20):
+  - **이름은 이카운트 등록명 그대로**(12/03 — 시트 이름이 등록명과 달라 전표에 다른 이름이 찍힘). 이름 바꾸기 · 옛 줄 지우기는 `sale_vendor_fix`(`{renames:[{from,to}], deletes:[이름]}`, 기본 dryRun → 확인 뒤 `dryRun:false`). 이카운트 거래처리스트와 한꺼번에 대조는 `sale_vendor_compare`(`{vendors:[{custCd,name}], apply}` — PC가 거래처리스트 엑셀을 내려받아 보냄, 기본은 「이름 다름」 목록만).
   본문 `{name, bizNo, ceo, phone, ecountCode, dryRun}` — 먼저 `dryRun: true`로 바꾸기 전/후를 보고, 같은 이름 줄이 2개 이상이면 쓰지 않는다.
   이카운트 거래처코드(`ecountCode`)를 모르면 비워 두고 「이카운트 코드 빈칸」을 보고한다(비면 미수금이 업체에 안 잡힘 — accounting.md).
 
