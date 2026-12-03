@@ -19,6 +19,7 @@ PC에서 할 일은 대표님이 PC 세션(Remote Control 또는 "이카운터 �
 **연락함 지킴이** (`tools/inbox-watch.ps1`, 설치 `tools/inbox-watch-install.ps1`): 대표님 PC 작업 스케줄러 "HitTile InboxWatch"가 **1분마다**
 비공개 연락함 PR(열린 것 중 head 브랜치가 `inbox`로 시작하는 가장 큰 번호 — 인수인계 때마다 새 PR, 대표님 11/26)을 `gh`로 확인만 하고(토큰 0), `[까망이에게]` 새 요청이 있을 때만 `claude -p`로 까망이를 실행한다.
 `명세서캡처` · `최근전표` 같은 바로 실행 명령은 Claude 없이 PC 프로그램을 바로 돌린다.
+`[까망이에게] 판매확정 2026/12/03-2 [거래처명] [--올리지않음] [--배송일 "12월 5일(금)"]` → `도구/판매확정.py`(화면 없이 명세서 캡처 · 연락함 올림 · 출하지시서 단계 · 결제 요청 초안 출력, **전송 없음**). 화면잠금 안 잡음, 10분 상한, 출력 전체를 `[완료 #ID]` 본문에 · 실패 · 시간 초과는 `[작업담당 오류 #ID]` + 출력 끝부분.
 처리한 요청 ID는 `%LOCALAPPDATA%\hittile-inbox-dispatched.txt`에 기록해 두 번 하지 않는다. 기록: `%LOCALAPPDATA%\hittile-inbox-watch.log`.
 무인 로그인: `claude setup-token`으로 만든 토큰을 대표님이 `tools/inbox-watch-set-token.ps1`로 저장 → `%LOCALAPPDATA%\hittile-claude-token.dat`(DPAPI 암호화).
 지킴이가 실행할 때만 `CLAUDE_CODE_OAUTH_TOKEN`으로 넣는다. 토큰 값은 채팅 · 연락함 · 저장소 · 로그 어디에도 쓰지 않는다.
