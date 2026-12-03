@@ -2,7 +2,8 @@
 # 대표님 PC에서 한 번만 실행. 다시 실행해도 같은 작업을 덮어쓸 뿐이다.
 # 끄기: schtasks /Delete /TN "HitTile AutoDeploy" /F
 $Script = Join-Path $PSScriptRoot 'pc-auto-deploy.ps1'
-$Action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Script`""
+# 12/03: powershell -WindowStyle Hidden 만으로는 창이 잠깐 떠서 전체화면 게임이 튕김(윈도우 터미널이 기본이면 아예 보임) → conhost --headless 로 창 자체를 안 만듦
+$Action = "conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Script`""
 schtasks /Create /TN "HitTile AutoDeploy" /SC MINUTE /MO 10 /TR $Action /F
 if ($LASTEXITCODE -eq 0) {
   Write-Host '설치 완료: 10분마다 main을 확인해서 Apps Script가 바뀌었으면 자동 배포합니다.'

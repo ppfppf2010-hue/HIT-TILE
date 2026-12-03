@@ -111,7 +111,7 @@ if ($wtodo.Count) {
     Write-Log "새 요청 $($wtodo.Count)건 → 작업 담당 실행 (댓글 ID: $wids)"
     try {
       $wScript = Join-Path $PSScriptRoot 'inbox-worker.ps1'
-      Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$wScript`"", '-Ids', $wids) | Out-Null
+      Start-Process -FilePath 'conhost.exe' -WindowStyle Hidden -ArgumentList @('--headless', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$wScript`"", '-Ids', $wids) | Out-Null
     } catch {
       Remove-Item $WLock -Force -ErrorAction SilentlyContinue
       Write-Log "작업 담당: 일꾼을 띄우지 못함 $($_.Exception.Message)"

@@ -17,7 +17,8 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host '2) 작업 스케줄러 등록'
 $Script = Join-Path $PSScriptRoot 'signal-watch.ps1'
-$Action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Script`""
+# 12/03: powershell -WindowStyle Hidden 만으로는 창이 잠깐 떠서 전체화면 게임이 튕김(윈도우 터미널이 기본이면 아예 보임) → conhost --headless 로 창 자체를 안 만듦
+$Action = "conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Script`""
 schtasks /Create /TN "HitTile SignalWatch" /SC MINUTE /MO 10 /TR $Action /F
 if ($LASTEXITCODE -eq 0) {
   Write-Host '설치 완료: 10분마다 보류 · 묵은 요청 · 지킴이 멈춤 · 최근전표를 확인하고, 신호가 있을 때만 연락함에 [클라우드에게] 신호 댓글을 남깁니다(토큰 0).'
