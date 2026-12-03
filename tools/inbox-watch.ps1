@@ -172,6 +172,46 @@ if ($saleCf.Count) {
   }
 }
 
+# ── [까망이에게] 출하지시서 2026/12/03-3 [--올리지않음] → 도구\이카운트_출하지시서캡처.py (12/03, 토큰 0) ──
+#   9333 무화면으로 출하지시서를 캡처해 연락함 자료/출하지시서/ 에 올림. 판매확정과 같은 방식:
+#   화면잠금 · 까망이 잠금 안 잡음, 작업 담당 잠금(hittile-inbox-worker.lock)으로 한 번에 하나, tools/inbox-salecf.ps1 -Kind 출하지시서 로 따로 띄우고 기다리지 않음.
+#   잠겨 있으면 다음 회차에 다시(이번 회차 $done 에만 넣어 까망이가 집어 가지 않게). 종료코드 2(출하지시서 없음)는 실행기가 [완료 #ID]로 답한다.
+$shipRe = '^\[까망이?에게\]\s*출하\s*지시서\s+(\d{4}/\d{1,2}/\d{1,2}\s*-\s*\d+)([^\r\n]*)'
+$shipCf = @($comments | Where-Object {
+  (([string]$_.body).TrimStart() -match $shipRe) -and -not $answered["$($_.id)"] -and -not $done["$($_.id)"]
+})
+if ($shipCf.Count) {
+  $hbusy = $false
+  if (Test-Path $WLock) {
+    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 20) { $hbusy = $true }
+    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '출하지시서: 20분 넘은 작업 담당 잠금을 풂' }
+  }
+  $hStart = $null
+  if (-not $hbusy) { $hStart = $shipCf[0] }
+  foreach ($d in $shipCf) { $done["$($d.id)"] = $true }   # 이번 회차 까망이 대상에서 뺌(파일 기록은 실제로 띄운 것만)
+  if ($hStart) {
+    $null = ([string]$hStart.body).TrimStart() -match $shipRe
+    $hslip = ($Matches[1] -replace '\s', '')
+    $hrest = [string]$Matches[2]
+    $sp = $hslip -split '-', 2; $dp = $sp[0] -split '/'
+    $hslip = "$($dp[0])/$($dp[1].PadLeft(2, '0'))/$($dp[2].PadLeft(2, '0'))-$($sp[1])"
+    $hArgs = @($hslip)
+    if ($hrest -match '--\s*올리지\s*않음') { $hArgs += '--올리지않음' }
+    $argB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json @($hArgs) -Compress)))
+    New-Item -ItemType File -Path $WLock -Force | Out-Null
+    "$($hStart.id)" | Out-File -FilePath $State -Append -Encoding utf8
+    Write-Log "출하지시서 $hslip (#$($hStart.id)) → 따로 실행(기다리지 않음)"
+    try {
+      $sScript = Join-Path $PSScriptRoot 'inbox-salecf.ps1'
+      Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$sScript`"", '-Id', "$($hStart.id)", '-ArgB64', $argB64, '-Kind', '출하지시서') | Out-Null
+    } catch {
+      Remove-Item $WLock -Force -ErrorAction SilentlyContinue
+      Write-Log "출하지시서: 따로 띄우지 못함 $($_.Exception.Message)"
+      gh pr comment $Pr -R $Repo --body "[작업담당 오류 #$($hStart.id)] 출하지시서 $hslip — 지킴이가 실행기를 띄우지 못했습니다. 집 PC 기록: %LOCALAPPDATA%\hittile-inbox-watch.log · 다시 시키려면 새 요청으로." | Out-Null
+    }
+  }
+}
+
 if (Test-Path $Lock) {
   if (((Get-Date) - (Get-Item $Lock).LastWriteTime).TotalMinutes -lt 30) { exit 0 }
   Remove-Item $Lock -Force   # 30분 넘은 잠금은 비정상 종료로 보고 푼다
