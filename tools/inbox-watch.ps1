@@ -120,6 +120,58 @@ if ($wtodo.Count) {
   }
 }
 
+# ── [까망이에게] 판매확정 2026/12/03-2 [거래처명] [--올리지않음] [--배송일 "12월 5일(금)"] → 도구\판매확정.py (12/03, 토큰 0) ──
+#   화면 없이 명세서 캡처 → 연락함에 올림 · 출하지시서 단계 · 결제 요청 초안 출력(전송 없음).
+#   화면을 안 쓰므로 화면잠금 · 까망이 잠금을 잡지 않고, 실행은 tools/inbox-salecf.ps1 로 따로 띄우고 기다리지 않는다(카톡 응대가 밀리지 않게).
+#   이카운트 무화면 크롬(9333)을 작업 담당과 같이 쓰므로 작업 담당 잠금(hittile-inbox-worker.lock)으로 한 번에 하나만.
+#   잠금이 있으면 이번 회차에는 기록하지 않고 다음 회차(1분 뒤)에 다시 본다 — 그동안 까망이(Claude)가 집어 가지 않게 이번 회차 $done 에만 넣는다.
+#   한 회차에 한 건만 띄운다. 맡긴 ID는 $State 에 기록(두 번 방지). 10분 상한 · 답 달기는 inbox-salecf.ps1 이 한다.
+$saleRe = '^\[까망이?에게\]\s*판매\s*확정\s+(\d{4}/\d{1,2}/\d{1,2}\s*-\s*\d+)([^\r\n]*)'
+$saleCf = @($comments | Where-Object {
+  (([string]$_.body).TrimStart() -match $saleRe) -and -not $answered["$($_.id)"] -and -not $done["$($_.id)"]
+})
+if ($saleCf.Count) {
+  $sbusy = $false
+  if (Test-Path $WLock) {
+    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 20) { $sbusy = $true }
+    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '판매확정: 20분 넘은 작업 담당 잠금을 풂' }
+  }
+  $sStart = $null
+  if (-not $sbusy) { $sStart = $saleCf[0] }
+  foreach ($d in $saleCf) { $done["$($d.id)"] = $true }   # 이번 회차 까망이 대상에서 뺌(파일 기록은 실제로 띄운 것만)
+  if ($sStart) {
+    $null = ([string]$sStart.body).TrimStart() -match $saleRe
+    $slip = ($Matches[1] -replace '\s', '')
+    $rest = [string]$Matches[2]
+    $sp = $slip -split '-', 2; $dp = $sp[0] -split '/'
+    $slip = "$($dp[0])/$($dp[1].PadLeft(2, '0'))/$($dp[2].PadLeft(2, '0'))-$($sp[1])"
+    $pyArgs = @($slip)
+    $ship = $null; $noUp = $false
+    if ($rest -match '--\s*배송일\s+(?:"([^"]*)"|“([^”]*)”|(\S+))') {
+      $ship = (@($Matches[1], $Matches[2], $Matches[3]) | Where-Object { $_ } | Select-Object -First 1)
+      $rest = $rest -replace '--\s*배송일\s+(?:"[^"]*"|“[^”]*”|\S+)', ' '
+    }
+    if ($rest -match '--\s*올리지\s*않음') { $noUp = $true; $rest = $rest -replace '--\s*올리지\s*않음', ' ' }
+    $vendor = ($rest -replace '["“”]', '').Trim()
+    if ($vendor) { $pyArgs += $vendor }
+    if ($noUp) { $pyArgs += '--올리지않음' }
+    if ($ship) { $pyArgs += @('--배송일', ($ship -replace '"', '').Trim()) }
+    # 한글 · 띄어쓰기 · 따옴표가 명령줄에서 깨지지 않게 JSON → base64 로 넘긴다
+    $argB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json @($pyArgs) -Compress)))
+    New-Item -ItemType File -Path $WLock -Force | Out-Null
+    "$($sStart.id)" | Out-File -FilePath $State -Append -Encoding utf8
+    Write-Log "판매확정 $slip (#$($sStart.id)) → 따로 실행(기다리지 않음)"
+    try {
+      $sScript = Join-Path $PSScriptRoot 'inbox-salecf.ps1'
+      Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$sScript`"", '-Id', "$($sStart.id)", '-ArgB64', $argB64) | Out-Null
+    } catch {
+      Remove-Item $WLock -Force -ErrorAction SilentlyContinue
+      Write-Log "판매확정: 따로 띄우지 못함 $($_.Exception.Message)"
+      gh pr comment $Pr -R $Repo --body "[작업담당 오류 #$($sStart.id)] 판매확정 $slip — 지킴이가 실행기를 띄우지 못했습니다. 집 PC 기록: %LOCALAPPDATA%\hittile-inbox-watch.log · 다시 시키려면 새 요청으로." | Out-Null
+    }
+  }
+}
+
 if (Test-Path $Lock) {
   if (((Get-Date) - (Get-Item $Lock).LastWriteTime).TotalMinutes -lt 30) { exit 0 }
   Remove-Item $Lock -Force   # 30분 넘은 잠금은 비정상 종료로 보고 푼다
@@ -231,75 +283,6 @@ if ($site.Count) {
     }
   } finally { Remove-Item $Lock -Force -ErrorAction SilentlyContinue }
   $todo = @($todo | Where-Object { $site.id -notcontains $_.id })
-  if (-not $todo.Count) { exit 0 }
-}
-
-# [까망이에게] 판매확정 2026/12/03-2 [거래처명] [--올리지않음] [--배송일 "12월 5일(금)"]  → 도구\판매확정.py (12/03)
-#   화면 없이 명세서 캡처 → 연락함에 올림 · 출하지시서 단계 · 결제 요청 초안 출력(전송 없음). 화면잠금은 잡지 않는다(프로그램이 화면을 안 씀).
-#   10분 상한, 넘으면 python과 그 자식까지 멈춤. 표준출력 전체(초안 포함)를 [완료 #ID] 본문에, 실패하면 [작업담당 오류 #ID] + 출력 끝부분.
-$saleRe = '^\[까망이?에게\]\s*판매\s*확정\s+(\d{4}/\d{1,2}/\d{1,2}\s*-\s*\d+)([^\r\n]*)'
-$saleCf = @($todo | Where-Object { ([string]$_.body).TrimStart() -match $saleRe })
-if ($saleCf.Count) {
-  New-Item -ItemType File -Path $Lock -Force | Out-Null
-  try {
-    $env:PYTHONIOENCODING = 'utf-8'
-    $SaleLimitMin = 10
-    $py = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    foreach ($d in $saleCf) {
-      $null = ([string]$d.body).TrimStart() -match $saleRe
-      $slip = ($Matches[1] -replace '\s', '')
-      $rest = [string]$Matches[2]
-      $sp = $slip -split '-', 2; $dp = $sp[0] -split '/'
-      $slip = "$($dp[0])/$($dp[1].PadLeft(2, '0'))/$($dp[2].PadLeft(2, '0'))-$($sp[1])"
-      $pyArgs = @($slip)
-      $ship = $null; $noUp = $false
-      if ($rest -match '--\s*배송일\s+(?:"([^"]*)"|“([^”]*)”|(\S+))') {
-        $ship = (@($Matches[1], $Matches[2], $Matches[3]) | Where-Object { $_ } | Select-Object -First 1)
-        $rest = $rest -replace '--\s*배송일\s+(?:"[^"]*"|“[^”]*”|\S+)', ' '
-      }
-      if ($rest -match '--\s*올리지\s*않음') { $noUp = $true; $rest = $rest -replace '--\s*올리지\s*않음', ' ' }
-      $vendor = ($rest -replace '["“”]', '').Trim()
-      if ($vendor) { $pyArgs += $vendor }
-      if ($noUp) { $pyArgs += '--올리지않음' }
-      if ($ship) { $pyArgs += @('--배송일', ($ship -replace '"', '').Trim()) }
-      $t0 = Get-Date; $code = $null; $timedOut = $false; $out = ''
-      $tmpO = Join-Path $env:TEMP "hittile-salecf-$($d.id).out.txt"
-      $tmpE = Join-Path $env:TEMP "hittile-salecf-$($d.id).err.txt"
-      try {
-        if (-not $py) { throw 'python 명령을 찾지 못함(PATH 확인)' }
-        # 따옴표로 감싸 넘긴다(거래처명 · 배송일에 띄어쓰기가 있어도 한 덩어리로)
-        $argLine = (@((Join-Path $Tools '판매확정.py')) + $pyArgs | ForEach-Object { '"' + ([string]$_ -replace '"', '') + '"' }) -join ' '
-        $p = Start-Process -FilePath $py.Path -ArgumentList $argLine -WorkingDirectory $Tools -NoNewWindow -PassThru -RedirectStandardOutput $tmpO -RedirectStandardError $tmpE
-        $null = $p.Handle   # 끝난 뒤 종료 코드를 읽으려면 미리 손잡이를 잡아 둔다
-        if (-not $p.WaitForExit($SaleLimitMin * 60 * 1000)) {
-          $timedOut = $true
-          & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null   # python과 그 자식까지 함께 멈춤
-        } else { $code = $p.ExitCode }
-        $o = if (Test-Path $tmpO) { (Get-Content $tmpO -Raw -Encoding UTF8) } else { '' }
-        $e = if (Test-Path $tmpE) { (Get-Content $tmpE -Raw -Encoding UTF8) } else { '' }
-        $errTxt = (([string]$e -split "`r?`n") | Where-Object { $_ -and $_ -notmatch 'Deprecat|mss' }) -join "`n"
-        $out = (([string]$o).TrimEnd() + "`n" + $errTxt).Trim()
-      } catch { $out = "실행 실패: $($_.Exception.Message)"; $code = -1 }
-      Remove-Item $tmpO, $tmpE -Force -ErrorAction SilentlyContinue
-      $sec = [int]((Get-Date) - $t0).TotalSeconds
-      Write-Log "바로 실행: 판매확정 $slip (#$($d.id)) → 코드 $code$(if ($timedOut) { ' (10분 상한 넘겨 멈춤)' }), ${sec}초"
-      if (-not $timedOut -and $code -eq 0) {
-        if ($out.Length -gt 60000) { $out = $out.Substring(0, 60000) + "`n…(길어서 자름)" }
-        $body = "[완료 #$($d.id)] 판매확정 $slip (${sec}초, Claude 없이 프로그램 바로 실행 · 전송 없음)`n`n``````text`n$out`n``````"
-      } else {
-        $why = if ($timedOut) { "${SaleLimitMin}분 상한을 넘겨 멈춤" } else { "코드 $code" }
-        $tail = (($out -split "`r?`n") | Where-Object { $_ } | Select-Object -Last 15) -join "`n"
-        $body = "[작업담당 오류 #$($d.id)] 판매확정 $slip 실패 ($why, ${sec}초)`n`n``````text`n$tail`n``````"
-      }
-      # 출력에 따옴표 · 줄바꿈이 있어도 깨지지 않게 파일로 넘긴다(UTF-8, BOM 없음)
-      $bf = Join-Path $env:TEMP "hittile-salecf-$($d.id).txt"
-      [IO.File]::WriteAllText($bf, $body, (New-Object Text.UTF8Encoding $false))
-      gh pr comment $Pr -R $Repo --body-file $bf | Out-Null
-      Remove-Item $bf -Force -ErrorAction SilentlyContinue
-      "$($d.id)" | Out-File -FilePath $State -Append -Encoding utf8
-    }
-  } finally { Remove-Item $Lock -Force -ErrorAction SilentlyContinue }
-  $todo = @($todo | Where-Object { $saleCf.id -notcontains $_.id })
   if (-not $todo.Count) { exit 0 }
 }
 
