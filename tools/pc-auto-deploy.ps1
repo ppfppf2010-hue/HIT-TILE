@@ -15,7 +15,7 @@ function Write-Log($msg) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $msg" | Ou
 
 # 폴더 -> 기존 웹앱 배포 ID (업무 사이트가 부르는 /exec 주소의 ID)
 $Deployments = [ordered]@{
-  'gas'           = 'AKfycbzx_vaUy7Ar1mqidKErG2WYcwNZpL6FGsfI8JNR0nILnSW9hf4bJ_N8aJmDM8J0DOKWwQ'  # 메인 웹앱
+  'gas'           = 'AKfycbz0PGhAoOgufKrqu_y9DHaRdf2NlpFhFMsV5duSCQ6p2-ySE2SMYJSicAtheLQgHPDTTw'  # 메인 웹앱
   'checklist-gas' = 'AKfycbyGTRMKSfiTQvhAeFDH0BUtFYjhaLal8ba_S9rFGDi2JhiRn49Dp4OR7tQ3GGkmeHze'  # 상담체크리스트 · 타일량 계산기
 }
 

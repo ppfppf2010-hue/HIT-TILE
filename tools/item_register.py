@@ -31,8 +31,8 @@ import sys
 import urllib.request
 
 ENDPOINT = ('https://script.google.com/macros/s/'
-            'AKfycbzx_vaUy7Ar1mqidKErG2WYcwNZpL6FGsfI8JNR0nILnSW9hf4bJ_N8aJmDM8J0DOKWwQ/exec')
-SHEET_URL = 'https://docs.google.com/spreadsheets/d/1XBzkR5oVC1kmRkT270FnbIm_IdRzzumpB48TGorKJSM/edit'
+            'AKfycbz0PGhAoOgufKrqu_y9DHaRdf2NlpFhFMsV5duSCQ6p2-ySE2SMYJSicAtheLQgHPDTTw/exec')
+SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ZLW47W7Bv7sqqrWH4z1Q3XGg5yW3cLK7a1_iNx8YI-U/edit'
 ECOUNT_URL = 'https://loginbb.ecount.com'
 
 

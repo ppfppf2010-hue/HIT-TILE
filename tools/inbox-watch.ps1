@@ -31,7 +31,7 @@ function Write-Log($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Out-Fi
 #   웹앱 owner_check_pending_notify로 대표님이 체크 · 선택 · 답한 것 중 아직 안 알린 것을 받아 댓글을 남기고
 #   owner_check_mark_notified로 표시한다. [클라우드에게]로 시작하므로 아래 [까망이에게] 요청으로 잡히지 않는다(까망이 안 깨움).
 #   까망이가 오래 일하는 중(아래 잠금)에도 알림은 늦지 않게 따로 짧은 잠금을 쓴다. 실패하면 기록만 남기고 다음 회차에 다시.
-$WebApp = 'https://script.google.com/macros/s/AKfycbzx_vaUy7Ar1mqidKErG2WYcwNZpL6FGsfI8JNR0nILnSW9hf4bJ_N8aJmDM8J0DOKWwQ/exec'
+$WebApp = 'https://script.google.com/macros/s/AKfycbz0PGhAoOgufKrqu_y9DHaRdf2NlpFhFMsV5duSCQ6p2-ySE2SMYJSicAtheLQgHPDTTw/exec'
 function Invoke-WebApp($payload) {
   # 웹앱 열쇠: 환경변수 HITTILE_APP_KEY가 있으면 key로 같이 보낸다(없으면 예전과 같게). 값은 기록에 남기지 않는다.
   if ($env:HITTILE_APP_KEY) { $payload = $payload.Clone(); $payload['key'] = $env:HITTILE_APP_KEY }

@@ -26,7 +26,7 @@
  * 기존 거래처마다 접두어를 자동 생성/기록해야 이 버전이 정상 동작한다.
  */
 
- const SPREADSHEET_ID = '1XBzkR5oVC1kmRkT270FnbIm_IdRzzumpB48TGorKJSM';
+ const SPREADSHEET_ID = '1ZLW47W7Bv7sqqrWH4z1Q3XGg5yW3cLK7a1_iNx8YI-U';
  const VENDOR_SHEET = '거래처코드관리';
  const MASTER_SHEET = '품목등록마스터';
  const REVIEW_SHEET = '검토중';
@@ -121,10 +121,43 @@
  if (action === 'item_price_update') return handleItemPriceUpdate(body); // 품목 단가 수정(ItemPrice.js)
  if (action === 'item_price_holds') return handleItemPriceHolds();
  if (action === 'item_name_holds') return handleItemNameHolds();
+ if (action === 'setup_master_sheets') return handleSetupMasterSheets(body); // 새 업무 시트에 탭 만들기(없을 때만)
  throw new Error('알 수 없는 action: ' + action);
  } catch (err) {
  return jsonOut({ ok: false, error: err.message });
  }
+ }
+
+ // ---- 새 업무 시트 탭 만들기: 거래처코드관리 · 품목등록마스터 (탭이 없을 때만, 있으면 건드리지 않음) ----
+ // body.vendors = [[거래처명, 접두어, 마지막사용번호, 사업자번호, 이카운트코드], ...] 는 거래처코드관리에 데이터 행이 없을 때만 씀.
+ function handleSetupMasterSheets(body) {
+ const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+ const specs = [
+ { name: VENDOR_SHEET, headers: ['거래처명', '코드접두어', '마지막사용번호', '사업자등록번호', '이카운트거래처코드'] },
+ { name: MASTER_SHEET, headers: ['품목코드', '품목명', '규격구분', '규격', '입고단가', '입고단가VAT포함여부', '단위', '품목구분', '세트여부', '재고수량관리', '출고단가', '출고단가VAT포함여부', '거래처명', '등록일시', '이카운트대조상태'] }
+ ];
+ const created = [];
+ specs.forEach(function (sp) {
+ if (ss.getSheetByName(sp.name)) return;
+ const sh = ss.insertSheet(sp.name);
+ sh.getRange(1, 1, 1, sp.headers.length).setValues([sp.headers]);
+ sh.setFrozenRows(1);
+ created.push(sp.name);
+ });
+ const out = { ok: true, created: created, vendorsWritten: 0 };
+ const vendors = body && body.vendors;
+ if (vendors && vendors.length) {
+ const vs = ss.getSheetByName(VENDOR_SHEET);
+ if (vs.getLastRow() > 1) {
+ out.skipped = '거래처코드관리에 이미 데이터가 있어 vendors를 쓰지 않았습니다.';
+ } else {
+ const rows = vendors.map(function (r) { return [r[0] || '', r[1] || '', r[2] === undefined || r[2] === '' ? 0 : r[2], String(r[3] || ''), String(r[4] || '')]; });
+ vs.getRange(2, 4, rows.length, 2).setNumberFormat('@'); // 사업자번호 · 코드: 글자 서식(앞자리 0 보존)
+ vs.getRange(2, 1, rows.length, 5).setValues(rows);
+ out.vendorsWritten = rows.length;
+ }
+ }
+ return jsonOut(out);
  }
 
  function jsonOut(obj) {

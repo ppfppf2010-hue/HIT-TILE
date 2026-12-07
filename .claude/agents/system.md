@@ -139,5 +139,5 @@ PC에서 할 일은 대표님이 PC 세션(Remote Control 또는 "이카운터 �
 - **공개 화면이다 — 거래처 이름 · 금액 · 주소 · 현관 비번 · 전화번호는 쓰지 않는다. 일의 종류만**(예: 「화면 수정 중」).
 - 실패해도(오류 · 시간 초과) 다시 부르지 말고 **본 일을 그대로 계속한다.**
 ```bash
-curl -sL -m 20 -H 'Content-Type: application/json' --data "{\"action\":\"office_log_add\",\"staff\":\"system\",\"state\":\"시작\",\"text\":\"화면 수정 중\"${HITTILE_APP_KEY:+,\"key\":\"$HITTILE_APP_KEY\"}}" 'https://script.google.com/macros/s/AKfycbzx_vaUy7Ar1mqidKErG2WYcwNZpL6FGsfI8JNR0nILnSW9hf4bJ_N8aJmDM8J0DOKWwQ/exec' || true
+curl -sL -m 20 -H 'Content-Type: application/json' --data "{\"action\":\"office_log_add\",\"staff\":\"system\",\"state\":\"시작\",\"text\":\"화면 수정 중\"${HITTILE_APP_KEY:+,\"key\":\"$HITTILE_APP_KEY\"}}" 'https://script.google.com/macros/s/AKfycbz0PGhAoOgufKrqu_y9DHaRdf2NlpFhFMsV5duSCQ6p2-ySE2SMYJSicAtheLQgHPDTTw/exec' || true
 ```

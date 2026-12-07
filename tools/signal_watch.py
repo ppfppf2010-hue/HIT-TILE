@@ -73,7 +73,7 @@ F_WAIT_COUNT = 2                #    그런 요청이 이 개수 이상이면 �
 F_WAIT_MAX_HOURS = 6            #    이보다 오래된 요청은 안 본다(옛 요청이 남아 매번 걸리지 않게)
 F_AGAIN_HOURS = 2               # F: 한 번 알린 뒤 이 시간 동안은 다시 알리지 않는다(도배 방지)
 F_OWNER_CHECK = True            # F: 대표님 확인 화면(/confirm/)에도 한 줄 올린다(--no-owner-check 로 끔)
-WEBAPP = 'https://script.google.com/macros/s/AKfycbzx_vaUy7Ar1mqidKErG2WYcwNZpL6FGsfI8JNR0nILnSW9hf4bJ_N8aJmDM8J0DOKWwQ/exec'
+WEBAPP = 'https://script.google.com/macros/s/AKfycbz0PGhAoOgufKrqu_y9DHaRdf2NlpFhFMsV5duSCQ6p2-ySE2SMYJSicAtheLQgHPDTTw/exec'
 CONFIRM_URL = 'https://ppfppf2010-hue.github.io/HIT-TILE/confirm/'
 
 SILENT_DAYS = (6,)              # 일요일(6): 아무 신호도 보내지 않는다
