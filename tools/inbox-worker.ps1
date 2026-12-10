@@ -97,7 +97,7 @@ try {
   # 프롬프트는 파일로 표준입력에 넣는다(따옴표 · 줄바꿈 · 한글이 명령줄에서 깨지지 않게). 출력도 파일로 받는다.
   $cl = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $cl) { throw 'claude 명령을 찾지 못함(PATH 확인)' }
-  $cmdLine = "/d /c `"`"$($cl.Path)`" -p --permission-mode bypassPermissions < `"$tmpPrompt`" > `"$tmpOut`" 2>&1`""
+  $cmdLine = "/d /c `"`"$($cl.Path)`" -p --model sonnet --permission-mode bypassPermissions < `"$tmpPrompt`" > `"$tmpOut`" 2>&1`""
   $p = Start-Process -FilePath "$env:ComSpec" -ArgumentList $cmdLine -WorkingDirectory $Work -WindowStyle Hidden -PassThru
   $null = $p.Handle   # 끝난 뒤 종료 코드를 읽으려면 미리 손잡이를 잡아 둔다
   if (-not $p.WaitForExit($LimitMin * 60 * 1000)) {
