@@ -3,7 +3,7 @@
 #   powershell -File tools/inbox-worker.ps1 -Ids 123,456
 # - 화면(pyautogui · 앞 창 · 카톡)을 안 쓰는 일만 하므로 화면잠금 · 까망이 잠금을 잡지 않는다 → 카톡 담당과 동시에 돈다.
 # - 작업 담당끼리는 하나만: 지킴이가 hittile-inbox-worker.lock 을 만든 뒤 띄우고, 이 스크립트가 끝날 때 지운다.
-# - 실행 시간 상한 15분(사용량 한도 보호 — 카톡 담당과 같은 계정). 넘으면 Claude를 강제로 멈추고 [작업담당 오류 #ID]를 남긴다.
+# - 실행 시간 상한 30분(부장님 12/18, 전 15분)(사용량 한도 보호 — 카톡 담당과 같은 계정). 넘으면 Claude를 강제로 멈추고 [작업담당 오류 #ID]를 남긴다.
 # - 답([완료 #ID] / [작업담당 보류 #ID] 등)을 못 남기고 끝난 요청은 [작업담당 오류 #ID]를 대신 남긴다.
 # 기록: %LOCALAPPDATA%\hittile-inbox-watch.log (지킴이와 같은 파일, [작업담당] 붙여서)
 param([string]$Ids = '')
@@ -21,7 +21,7 @@ try {
 $Work    = Split-Path -Parent $PSScriptRoot      # HIT-TILE 저장소 폴더
 $Log     = Join-Path $env:LOCALAPPDATA 'hittile-inbox-watch.log'
 $WLock   = Join-Path $env:LOCALAPPDATA 'hittile-inbox-worker.lock'
-$LimitMin = 15
+$LimitMin = 30
 function Write-Log($m) {
   # 지킴이 · 까망이와 같은 기록 파일을 쓰므로 잠깐 겹치면 한 번 더 시도
   for ($i = 0; $i -lt 3; $i++) {

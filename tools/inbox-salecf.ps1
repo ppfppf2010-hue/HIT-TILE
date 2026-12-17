@@ -36,7 +36,7 @@ $tmpE = Join-Path $env:TEMP "hittile-salecf-$PID.err.txt"
 $code = $null; $timedOut = $false; $out = ''; $slip = ''
 $t0 = Get-Date
 try {
-  New-Item -ItemType File -Path $WLock -Force | Out-Null   # 잠금 시각을 지금으로(지킴이의 20분 판정 기준)
+  New-Item -ItemType File -Path $WLock -Force | Out-Null   # 잠금 시각을 지금으로(지킴이의 35분 판정 기준)
   if ($Id -notmatch '^\d+$') { throw "댓글 ID가 이상함: $Id" }
   if (-not $Kinds.ContainsKey($Kind)) { throw "모르는 명령: $Kind" }
   # PowerShell 5.1의 ConvertFrom-Json은 배열을 한 덩어리로 내보내므로 foreach로 풀어서 담는다

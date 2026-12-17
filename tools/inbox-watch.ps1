@@ -100,9 +100,9 @@ $wtodo = @($comments | Where-Object {
 if ($wtodo.Count) {
   $wbusy = $false
   if (Test-Path $WLock) {
-    # 일꾼 상한 15분 + 여유. 그보다 오래된 잠금은 비정상 종료로 보고 푼다.
-    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 20) { $wbusy = $true }
-    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '작업 담당: 20분 넘은 잠금을 풂' }
+    # 일꾼 상한 30분 + 여유. 그보다 오래된 잠금은 비정상 종료로 보고 푼다.
+    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 35) { $wbusy = $true }
+    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '작업 담당: 35분 넘은 잠금을 풂' }
   }
   if (-not $wbusy) {
     $wids = ($wtodo | ForEach-Object { "$($_.id)" }) -join ','
@@ -133,8 +133,8 @@ $saleCf = @($comments | Where-Object {
 if ($saleCf.Count) {
   $sbusy = $false
   if (Test-Path $WLock) {
-    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 20) { $sbusy = $true }
-    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '판매확정: 20분 넘은 작업 담당 잠금을 풂' }
+    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 35) { $sbusy = $true }
+    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '판매확정: 35분 넘은 작업 담당 잠금을 풂' }
   }
   $sStart = $null
   if (-not $sbusy) { $sStart = $saleCf[0] }
@@ -183,8 +183,8 @@ $shipCf = @($comments | Where-Object {
 if ($shipCf.Count) {
   $hbusy = $false
   if (Test-Path $WLock) {
-    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 20) { $hbusy = $true }
-    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '출하지시서: 20분 넘은 작업 담당 잠금을 풂' }
+    if (((Get-Date) - (Get-Item $WLock).LastWriteTime).TotalMinutes -lt 35) { $hbusy = $true }
+    else { Remove-Item $WLock -Force -ErrorAction SilentlyContinue; Write-Log '출하지시서: 35분 넘은 작업 담당 잠금을 풂' }
   }
   $hStart = $null
   if (-not $hbusy) { $hStart = $shipCf[0] }
