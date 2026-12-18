@@ -134,7 +134,8 @@
  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
  const specs = [
  { name: VENDOR_SHEET, headers: ['거래처명', '코드접두어', '마지막사용번호', '사업자등록번호', '이카운트거래처코드'] },
- { name: MASTER_SHEET, headers: ['품목코드', '품목명', '규격구분', '규격', '입고단가', '입고단가VAT포함여부', '단위', '품목구분', '세트여부', '재고수량관리', '출고단가', '출고단가VAT포함여부', '거래처명', '등록일시', '이카운트대조상태'] }
+ { name: MASTER_SHEET, headers: ['품목코드', '품목명', '규격구분', '규격', '입고단가', '입고단가VAT포함여부', '단위', '품목구분', '세트여부', '재고수량관리', '출고단가', '출고단가VAT포함여부', '거래처명', '등록일시', '이카운트대조상태'] },
+ { name: PURCHASE_SHEET, headers: PURCHASE_REVIEW_HEADERS.slice(0, 18) } // 구매입력(Purchase.js의 appendToPurchaseSheet 18칸)
  ];
  const created = [];
  specs.forEach(function (sp) {

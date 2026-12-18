@@ -469,7 +469,14 @@
  // ---- 구매입력 시트에 누적 저장 (Ecount 양식 컬럼 순서 그대로) ----
  function appendToPurchaseSheet(rows) {
  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
- const sheet = ss.getSheetByName(PURCHASE_SHEET);
+ let sheet = ss.getSheetByName(PURCHASE_SHEET);
+ // 탭이 없으면(시트를 새로 옮겼거나 이름이 바뀐 경우) 확정이 appendRow null 오류로 멈추지 않게 만들어 둔다.
+ if (!sheet) {
+ sheet = ss.insertSheet(PURCHASE_SHEET);
+ const header = PURCHASE_REVIEW_HEADERS.slice(0, 18); // 아래 appendRow 18칸과 같은 순서
+ sheet.getRange(1, 1, 1, header.length).setValues([header]);
+ sheet.setFrozenRows(1);
+ }
  rows.forEach(function (r) {
  sheet.appendRow([
  r.date, r.seq, r.vendorCode, r.vendorName, r.manager, r.warehouse,
