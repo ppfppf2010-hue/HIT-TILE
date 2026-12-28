@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(/github\.io$/.test(location.hostname)&&/[?&]kiosk/.test(location.search)&&!/[?&]pro/.test(location.search))location.replace('easy.html?kiosk')</script>
 <title>히트타일 욕실 꾸미기</title>
 <meta name="claude:search" content="히트타일 욕실 꾸미기 — 쇼핑몰처럼 한 단계씩 제품을 골라 3D 욕실로 보는 도구. 먼저 욕실 크기(가로 · 세로 · 천장 높이 · 문 위치 · 샤워 자리 · 욕조)를 정하고, 2층 전시장 타일(이름표 목록) 벽 · 바닥, 아메리칸스탠다드 세면대 · 양변기 · 수전, 히든바스 욕실장, 거울, 젠다이 · 천장 · 악세사리를 카탈로그에서 하나씩 고르면 다음 단계로 넘어가고, 다 고르면 3D 욕실을 보여 준다. 사진으로 저장, 실사 렌더링 요청. 이름 · 연락처 · 현장을 적으면 예상 타일 박스 수와 구성코드가 들어간 견적 요청 글을 복사할 수 있고, 구성코드로 같은 욕실을 다시 연다. 「말로 상담」에서는 AI 상담원과 말이나 글로 대화하며 타일을 추천받고 고른 것이 욕실에 바로 담긴다. 가격은 문의.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -490,7 +491,7 @@ async function start3d(){
  const phys=(c,r,o={})=>{if(LITE){const{clearcoat,clearcoatRoughness,ior,specularIntensity,...q}=o;return mat(c,r,0,q)}return new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:r,metalness:0},o))};
  const ceramic=envI(phys('#f7f7f3',.1,{specularIntensity:1,ior:1.5}),1.0),dark=mat('#2e2e2e',.6),slotMat=mat('#151515',.8);
  const plastic=envI(phys('#f4f4f1',.35,{clearcoat:.4,clearcoatRoughness:.2}),.8),steel=envI(mat('#cfd2d4',.28,1),1.6);
- const FIN={satin:envI(mat('#c4c4c0',.36,1),1.5),nickel:envI(mat('#cdc6b8',.3,1),1.7),chrome:envI(mat('#f2f4f6',.05,1),1.9),black:envI(phys('#1b1b1b',.55,{clearcoat:.25,clearcoatRoughness:.5}),.9),gold:envI(mat('#e2bd78',.24,1),1.7)};
+ const FIN={satin:envI(mat('#c4c4c0',.36,1),1.5),nickel:envI(mat('#cdc6b8',.3,1),1.7),chrome:envI(mat('#f2f4f6',.05,1),1.9),black:envI(phys('#1b1b1b',.55,{clearcoat:.25,clearcoatRoughness:.5}),.9),gold:envI(mat('#e2bd78',.24,1),1.7),graphite:envI(mat('#5a5b5d',.34,1),1.5)};
  const chrome=FIN.chrome;
  const mirrorGlass=envI(mat('#e9eef0',.02,1),1.4);
  const REFL=new Set();

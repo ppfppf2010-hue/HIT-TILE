@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>히트타일 내 욕실 고르기</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f1eb;--ink:#1d2326;--mut:#60686b;--pt:#0d6e72;--ptd:#095357;--line:#ddd6ca;--u:min(1vw,.62vh)}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'LG Smart UI','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,a,input,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #e08a3c;outline-offset:3px}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column}
+.fs1{font-size:clamp(26px,calc(var(--u)*5.6),64px);font-weight:900;line-height:1.22;letter-spacing:-.02em}
+.fs2{font-size:clamp(16px,calc(var(--u)*2.9),32px);line-height:1.45}
+.big{display:flex;align-items:center;justify-content:center;gap:.4em;min-height:clamp(58px,calc(var(--u)*11),124px);padding:0 1.2em;border-radius:20px;font-size:clamp(20px,calc(var(--u)*3.9),42px);font-weight:800;text-decoration:none;text-align:center}
+.pri{background:var(--pt);color:#fff}.pri:active{background:var(--ptd)}
+.sec{background:#fff;border:2px solid var(--line)}.sec:active{background:#ebe5da}
+/* 첫 화면 */
+#home .pic{position:absolute;inset:0;background:#cfc8bb center/cover no-repeat;transition:opacity 1.2s}
+#home .shade{position:absolute;inset:0;background:linear-gradient(rgba(16,22,24,0) 38%,rgba(16,22,24,.86) 78%)}
+#home .in{position:relative;margin-top:auto;padding:calc(var(--u)*6) max(22px,calc(var(--u)*6)) calc(var(--u)*7);color:#fff;display:flex;flex-direction:column;gap:calc(var(--u)*2.6 + 6px);max-width:1080px;width:100%;margin-left:auto;margin-right:auto}
+#home .fs1{font-size:clamp(36px,calc(var(--u)*8.6),98px)}
+#home .big{background:#fff;color:var(--ptd);min-height:clamp(72px,calc(var(--u)*15),170px);font-size:clamp(26px,calc(var(--u)*5.6),62px)}
+#home .pro{align-self:center;opacity:.85;font-size:clamp(14px,calc(var(--u)*2.2),24px);padding:10px;color:#fff}
+#logo{position:absolute;top:max(16px,calc(var(--u)*3));left:max(18px,calc(var(--u)*4));background:rgba(255,255,255,.92);border-radius:12px;padding:.35em .7em;font-weight:900;font-size:clamp(17px,calc(var(--u)*3),34px);color:var(--ptd)}
+/* 고르기 */
+.wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage{position:relative;flex:0 0 43%;background:#d8d4cd;overflow:hidden}
+.stage .p{position:absolute;inset:0;background:center 45%/cover no-repeat}
+.stage .p.n{animation:wipe .55s ease-out}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.tag{position:absolute;left:14px;top:14px;background:rgba(29,35,38,.72);color:#fff;border-radius:10px;padding:.3em .7em;font-weight:700;font-size:clamp(14px,calc(var(--u)*2.3),26px)}
+#say{position:absolute;left:50%;bottom:calc(var(--u)*3 + 6px);transform:translateX(-50%);width:max-content;max-width:92%;background:var(--pt);color:#fff;border-radius:18px;padding:.6em 1.1em;font-weight:800;text-align:center;font-size:clamp(18px,calc(var(--u)*3.6),40px);line-height:1.35;animation:up .25s ease-out}
+@keyframes up{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.ask{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(var(--u)*2.6 + 4px) max(16px,calc(var(--u)*4)) 0;gap:calc(var(--u)*2 + 4px)}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:clamp(6px,calc(var(--u)*1),12px);border-radius:9px;background:#dcd5c8}.bar i.on{background:var(--pt)}
+.ask .fs2{color:var(--mut);margin-top:.15em}
+.cards{flex:1;min-height:0;display:grid;gap:calc(var(--u)*1.8 + 4px);grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:repeat(3,1fr)}.cards.c4{grid-template-rows:1fr 1fr}
+/* 첫 두 질문: 위 사진 없이 큰 그림을 위아래로 */
+#q.full .stage{display:none}#q.full .ask{padding-top:calc(var(--u)*4 + 10px)}#q.full .cards{grid-template-columns:1fr;grid-template-rows:1fr 1fr}#q.full .cards.c3{grid-template-rows:1fr 1fr auto}#q.full .im{background-position:center 58%}#q.full .c3 .cd:last-child .im{display:none}#q.full #say{bottom:auto;top:38%}#q.full .c3 .cd:last-child #say{top:12%}
+.cd{position:relative;display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 2px 10px rgba(60,48,30,.12);text-align:center;transition:transform .12s}
+.cd:active{transform:scale(.97)}
+.cd .im{flex:1;min-height:0;background:#efebe4 center/cover no-repeat;display:grid;place-items:center;font-size:clamp(44px,calc(var(--u)*13),150px);font-weight:900;color:var(--pt)}
+.cd .im.ft{background-size:contain;background-color:#fff}
+.cd b{display:block;font-size:clamp(17px,calc(var(--u)*3.4),38px);font-weight:900;line-height:1.25;padding:.45em .3em 0}
+.cd span{display:block;font-size:clamp(13px,calc(var(--u)*2.2),25px);line-height:1.35;color:var(--mut);padding:.1em .4em .6em}
+.cd.on{border-color:var(--pt)}.cd.on::after{content:'✓';position:absolute;right:10px;top:10px;width:1.7em;height:1.7em;border-radius:50%;background:var(--pt);color:#fff;display:grid;place-items:center;font-size:clamp(18px,calc(var(--u)*3.4),36px);font-weight:900}
+.foot{display:flex;gap:12px;padding:calc(var(--u)*2 + 4px) max(16px,calc(var(--u)*4)) max(14px,calc(var(--u)*3))}
+.foot .big{min-height:clamp(52px,calc(var(--u)*8.6),96px);font-size:clamp(17px,calc(var(--u)*3),32px)}
+/* 완성 */
+#done .stage{flex-basis:44%}
+.list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:clamp(8px,calc(var(--u)*1.3),16px) clamp(12px,calc(var(--u)*2.2),26px);text-align:left;width:100%}
+.row em{font-style:normal;color:var(--mut);flex:0 0 4.2em;font-size:clamp(14px,calc(var(--u)*2.4),26px)}
+.row b{flex:1;font-size:clamp(16px,calc(var(--u)*2.9),32px);line-height:1.3}
+.row u{text-decoration:none;color:var(--ptd);font-weight:800;border:2px solid var(--pt);border-radius:10px;padding:.35em .8em;font-size:clamp(14px,calc(var(--u)*2.4),26px);white-space:nowrap}
+.note{font-size:clamp(13px,calc(var(--u)*2.1),23px);color:var(--mut);line-height:1.45}
+.ov{position:fixed;inset:0;background:rgba(20,26,28,.72);display:grid;place-items:center;padding:18px;z-index:5;overflow:auto}
+.box{background:#fff;border-radius:26px;padding:clamp(22px,calc(var(--u)*5),56px);width:min(100%,860px);display:flex;flex-direction:column;gap:clamp(12px,calc(var(--u)*2.4),26px);text-align:center}
+#qr{display:grid;place-items:center;min-height:200px}#qr img,#qr canvas{width:clamp(200px,calc(var(--u)*44),460px)!important;height:auto!important}
+#form{text-align:left}#form label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:16px}
+#form input,#form select{height:52px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;width:100%;font-size:17px;user-select:text;-webkit-user-select:text}
+#form [aria-invalid]{border-color:#c4412c}#err{color:#b0351f;font-weight:700}
+@media(orientation:landscape) and (min-width:820px){:root{--u:min(.62vw,1vh)}#q.full .cards,#q.full .cards.c3{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-template-columns:1fr 1fr;grid-template-rows:1fr}#q.full .cards.c3{grid-template-columns:2fr 2fr 1fr}#q.full .c3 .cd:last-child .im{display:grid}.wrap{flex-direction:row}.stage,#done .stage{flex:0 0 52%}.ask{padding-top:28px}}
+@media(prefers-reduced-motion:reduce){.stage .p.n,#say{animation:none}#home .pic{transition:none}}
+</style>
+</head>
+<body>
+<section class="scr" id="home"><div class="pic" id="h1"></div><div class="pic" id="h2" style="opacity:0"></div><div class="shade"></div><div id="logo">히트타일</div>
+ <div class="in"><h1 class="fs1">그림만 누르면<br>내 욕실이 완성돼요</h1><p class="fs2">타일부터 변기까지, 마음에 드는 그림을 고르세요. 1분이면 됩니다.</p>
+ <button class="big" id="start">시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
+<section class="scr" id="q" hidden><div class="wrap"><div class="stage" id="st"><div class="tag">내 욕실</div></div>
+ <div class="ask"><div class="bar" id="bar"></div><div><h1 class="fs1" id="qt"></h1><p class="fs2" id="qs"></p></div><div class="cards" id="cards"></div></div></div>
+ <div class="foot"><button class="big sec" id="back" style="flex:1">← 이전</button><button class="big sec" id="auto" style="flex:2">나머지는 추천대로 보여주세요</button></div></section>
+<section class="scr" id="done" hidden><div class="wrap"><div class="stage" id="sd"><div class="tag">완성된 내 욕실</div></div>
+ <div class="ask"><h1 class="fs1">이 욕실로 준비하겠습니다</h1><div class="list" id="list"></div><p class="note">화면 색과 크기는 실제와 조금 다를 수 있어요. 타일 실물은 2층 전시장에서 보실 수 있습니다. 가격은 견적으로 안내해 드립니다.</p></div></div>
+ <div class="foot"><button class="big sec" id="again" style="flex:1">처음부터</button><button class="big pri" id="go" style="flex:2">견적 받기</button></div></section>
+<div class="ov" id="oq" hidden><div class="box"><h1 class="fs1">휴대폰으로 찍어 주세요</h1><p class="fs2">이 욕실이 휴대폰에 그대로 열립니다. 견적 신청도 휴대폰에서 하시면 됩니다.</p><div id="qr"></div><button class="big pri" id="qok">다 했어요</button><button class="big sec" id="qx">돌아가기</button></div></div>
+<div class="ov" id="of" hidden><form class="box" id="form" novalidate><h1 class="fs1">견적 신청</h1>
+ <label>이름<input id="fn" autocomplete="name"></label><label>연락처<input id="ft" type="tel" inputmode="tel" autocomplete="tel"></label><label>현장 동네 (선택)<input id="fa" placeholder="예: 수성구 범어동"></label>
+ <label>무엇이 필요하세요?<select id="fw"><option>자재만 구매</option><option>시공도 상담 원함</option></select></label><label>언제쯤 하실 예정이세요?<select id="fd"><option>1개월 안</option><option>1~3개월</option><option>3개월 이후</option><option>아직 미정</option></select></label>
+ <p id="err" role="alert"></p><p class="note" id="fnote">누르면 신청 글이 복사되고 히트타일 카카오톡이 열립니다. 채팅창에 붙여넣기만 해 주세요.</p>
+ <button class="big pri" id="send">신청 글 복사하고 카톡 열기</button><button class="big sec" type="button" id="fx">돌아가기</button></form></div>
+<div class="ov" id="oi" hidden style="z-index:9"><div class="box"><h1 class="fs1">계속 고르시겠어요?</h1><p class="fs2"><b id="cnt">15</b>초 뒤 첫 화면으로 돌아갑니다.</p><button class="big pri" id="stay">계속할게요</button></div></div>
+<script>
+const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search);
+if(KIOSK)$('pro').hidden=true;
+// 타일 번호 = easy/ 사진 이름의 숫자
+const TILE=[['그레이스 펄','tiles/hl_t267.jpg','무늬 없이 깔끔하게'],['메가 화이트','tiles/hl_t270.jpg','은은한 돌결'],['챔버 스노우','tiles/hl_t073.jpg','물결치는 큰 무늬'],
+ ['피에트라 베이지','tiles/hl_t281.jpg','부드럽고 편안하게'],['챔버 베이지','tiles/hl_t250.jpg','나뭇결 같은 줄무늬'],['피에트라 브라운','tiles/hl_t285.jpg','진하고 따뜻하게'],
+ ['아이솔 초크','tiles/hl_t248.jpg','밝은 회색 돌'],['바우 그레이','tiles/hl_t213.jpg','거친 돌 느낌'],['에픽 6604','tiles/vg_epic6604_66.jpg','푸른빛 회색'],
+ ['새틴 다크','tiles/hl_t287.jpg','부드러운 진회색'],['피에트라 아르젠트','tiles/hl_t_pietra_ag.jpg','묵직한 검회색'],['이비자 블랙','tiles/hl_t205.jpg','갈색빛 검정']];
+const MOOD={wh:['밝고 깨끗하게','화이트',0],be:['따뜻하고 편안하게','베이지',3],gr:['차분하고 세련되게','그레이',6],dk:['어둡고 고급스럽게','다크',9]};
+const DEF={bath:'n',size:'s',mood:'be',tile:3,store:'c',toilet:'n',tap:'s'};
+let A={},hist=[],cur='',edit=false,T=0,busy=false;
+const val=k=>k in A?A[k]:k==='tile'?MOOD[val('mood')][2]:DEF[k];
+const key=(o={})=>{const v=k=>k in o?o[k]:(k==='tile'&&'mood'in o?MOOD[o.mood][2]:val(k));return (v('bath')==='y'?'b':v('size')==='w'?'w':'s')+v('tile')+v('store')+v('toilet')+v('tap')};
+const pic=k=>`url(easy/${k}.webp)`;
+const Q={
+ bath:{t:'욕조가 필요하세요?',s:'',o:()=>[['n','샤워만 할래요','공간을 넓게 써요',pic(key({bath:'n',size:'w'})),'네, 샤워 공간으로 하겠습니다'],['y','욕조도 넣을래요','몸 담그기 좋아요',pic(key({bath:'y'})),'네, 욕조를 넣겠습니다']]},
+ size:{t:'지금 욕실이 어떤 편인가요?',s:'대충 고르셔도 됩니다. 정확한 크기는 나중에 재면 돼요.',o:()=>[['s','아담해요','세면대와 변기가 가까워요',pic(key({size:'s'})),'네, 아담한 욕실에 맞추겠습니다'],['w','넓은 편이에요','두 사람도 여유 있어요',pic(key({size:'w'})),'네, 넓은 욕실에 맞추겠습니다'],['x','잘 모르겠어요','저희가 맞춰 드려요','?','괜찮습니다. 보통 크기로 보여 드리겠습니다']]},
+ mood:{t:'어떤 분위기가 좋으세요?',s:'',o:()=>Object.entries(MOOD).map(([k,m])=>[k,m[1],m[0],pic(key({mood:k})),`네, ${m[0]} 하겠습니다`])},
+ tile:{t:'어떤 타일이 마음에 드세요?',s:'벽과 바닥에 같이 깔아 드려요',o:()=>[0,1,2].map(i=>{const n=MOOD[val('mood')][2]+i,t=TILE[n];return[n,t[0],t[2],`url(${t[1]})`,`네, 「${t[0]}」 타일로 하겠습니다`]})},
+ store:{t:'거울은 어떻게 할까요?',s:'',o:()=>[['c','수납되는 거울장','수건과 용품을 안에 쏙',pic(key({store:'c'})),'네, 수납되는 거울장으로 하겠습니다','z'],['o','조명 거울','은은한 불빛, 깔끔하게',pic(key({store:'o'})),'네, 조명 거울로 하겠습니다','z']]},
+ toilet:{t:'변기는 어떤 게 좋으세요?',s:'',o:()=>[['n','일반 양변기','물을 아끼는 초절수형','url(prod/t_std_wave_s2_eco.jpg)','네, 일반 양변기로 하겠습니다','ft'],['b','비데 일체형','비데가 함께 들어 있어요','url(prod/t_std_plat_round.jpg)','네, 비데 일체형으로 하겠습니다','ft']]},
+ tap:{t:'수전은 어떤 색이 좋으세요?',s:'세면대와 샤워기 색을 맞춰 드려요',o:()=>[['s','무광 니켈','은은한 은색','url(prod/f_rv_satin.jpg)','네, 무광 니켈로 하겠습니다','ft'],['c','유광 크롬','반짝이는 은색','url(prod/f_rv_chrome.jpg)','네, 유광 크롬으로 하겠습니다','ft'],['g','그라파이트','진한 회색','url(prod/f_rv_graph.jpg)','네, 그라파이트로 하겠습니다','ft']]}
+};
+const flow=()=>['bath',...(val('bath')==='y'?[]:['size']),'mood','tile','store','toilet','tap'];
+const show=id=>{for(const s of['home','q','done'])$(s).hidden=s!==id};
+// 위쪽 사진: 다 읽은 다음에 바꿔서 깜빡이지 않게
+function stage(el,k){if(el.dataset.k===k)return;el.dataset.k=k;const im=new Image();im.onload=()=>{if(el.dataset.k!==k)return;const o=el.querySelectorAll('.p'),d=document.createElement('div');d.className='p'+(o.length?' n':'');d.style.backgroundImage=pic(k);el.insertBefore(d,el.querySelector('.tag'));setTimeout(()=>o.forEach(x=>x.remove()),600)};im.src=`easy/${k}.webp`}
+const pre=k=>{new Image().src=`easy/${k}.webp`};
+function ask(k){busy=false;cur=k;show('q');$('q').classList.toggle('full',k==='bath'||k==='size');$('say')?.remove();stage($('st'),key());const F=flow(),i=F.indexOf(k),O=Q[k].o();
+ $('bar').innerHTML=F.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');$('bar').setAttribute('aria-label',`${F.length}개 중 ${i+1}번째 질문`);
+ $('qt').textContent=Q[k].t;$('qs').textContent=Q[k].s;$('qs').hidden=!Q[k].s;$('cards').className='cards c'+O.length;
+ $('cards').innerHTML=O.map(o=>`<button class="cd${k in A&&A[k]===o[0]?' on':''}" data-v="${o[0]}"><i class="im ${o[5]==='ft'?'ft':''}" style="font-style:normal;${o[3]==='?'?'':`background-image:${o[3]}`}${o[5]==='z'?';background-size:215%;background-position:50% 12%':''}">${o[3]==='?'?'?':''}</i><b>${o[1]}</b><span>${o[2]}</span></button>`).join('');
+ $('auto').hidden=edit;if(k!=='size'||1)for(const o of O)pre(key({[k]:o[0]}))}
+function next(){if(edit){edit=false;done();return}const F=flow(),n=F[F.indexOf(cur)+1];if(n)ask(n);else done()}
+$('cards').onclick=e=>{const b=e.target.closest('.cd');if(!b||busy)return;busy=true;const o=Q[cur].o().find(x=>String(x[0])===b.dataset.v),v=o[0];
+ if(!edit)hist.push([cur,{...A}]);if(cur==='mood'&&A.mood!==v)delete A.tile;A[cur]=v;
+ document.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c===b));stage($('st'),key());
+ const s=document.createElement('div');s.id='say';s.setAttribute('role','status');s.textContent=o[4];$('say')?.remove();($('q').classList.contains('full')?b:$('st')).append(s);clearTimeout(T);T=setTimeout(edit&&cur==='mood'?()=>ask('tile'):edit&&cur==='bath'&&v==='n'?()=>ask('size'):next,1500)};
+$('back').onclick=()=>{clearTimeout(T);if(edit){edit=false;done();return}const h=hist.pop();if(!h){home();return}A=h[1];ask(h[0])};
+$('auto').onclick=()=>{clearTimeout(T);hist.push([cur,{...A}]);done()};
+function done(){busy=false;for(const k of flow())if(!(k in A))A[k]=val(k);show('done');stage($('sd'),key());
+ const n=k=>Q[k].o().find(o=>o[0]===val(k))[1],R=[['bath','욕실',val('bath')==='y'?'욕조가 있는 욕실':'샤워 욕실, '+({s:'아담한 크기',w:'넓은 크기',x:'보통 크기'})[val('size')]],['mood','분위기',MOOD[val('mood')].slice(0,2).reverse().join(', ')],['tile','타일',TILE[val('tile')][0]],['store','거울',n('store')],['toilet','변기',n('toilet')],['tap','수전',n('tap')]];
+ $('list').innerHTML=R.map(r=>`<button class="row" data-k="${r[0]}"><em>${r[1]}</em><b>${r[2]}</b><u>바꾸기</u></button>`).join('')}
+$('list').onclick=e=>{const b=e.target.closest('.row');if(b){edit=true;ask(b.dataset.k)}};
+// 첫 화면: 완성 욕실이 천천히 바뀜
+const SHOW=['w4obg','b3cns','s8obc','w10ons','w2cns','b7obg'];let hi=0,on=0;
+$('h1').style.backgroundImage=pic(SHOW[0]);
+setInterval(()=>{if($('home').hidden||document.hidden)return;hi=(hi+1)%SHOW.length;const im=new Image(),k=SHOW[hi];im.onload=()=>{on^=1;const a=$(on?'h2':'h1'),b=$(on?'h1':'h2');a.style.backgroundImage=pic(k);a.style.opacity=1;b.style.opacity=0};im.src=`easy/${k}.webp`},5000);
+function home(){clearTimeout(T);A={};hist=[];edit=false;for(const o of['oq','of','oi'])$(o).hidden=true;$('form').reset();show('home')}
+$('start').onclick=()=>{A={};hist=[];edit=false;ask('bath')};$('again').onclick=home;
+// 견적: 매장 화면 = QR 로 손님 휴대폰에, 휴대폰 = 신청 글
+const code=()=>flow().map(k=>`${k}=${val(k)}`).join('&');
+function load(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('mood'))return false;const ok={bath:'ny',size:'swx',store:'co',toilet:'nb',tap:'scg'},B={};
+ for(const k in ok){const v=p.get(k);if(v&&v.length===1&&ok[k].includes(v))B[k]=v}if(MOOD[p.get('mood')])B.mood=p.get('mood');const t=+p.get('tile');if(B.mood&&t>=MOOD[B.mood][2]&&t<MOOD[B.mood][2]+3)B.tile=t;A=B;done();return true}
+const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
+$('go').onclick=async()=>{if(!KIOSK){$('of').hidden=false;return}$('oq').hidden=false;$('qr').textContent='';try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#'+code(),width:460,height:460,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').textContent='QR을 만들지 못했습니다. 직원에게 말씀해 주세요.'}};
+$('qok').onclick=home;$('qx').onclick=()=>{$('oq').hidden=true};$('fx').onclick=()=>{$('of').hidden=true};
+let TX=null;const texts=()=>TX||(TX=fetch('easy/texts.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{TX=null;throw e}));
+if(!KIOSK)addEventListener('load',()=>setTimeout(()=>texts().catch(()=>{}),1500));
+const SZ={s:'아담한 편',w:'넓은 편',x:'잘 모름'};
+$('form').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''});
+$('form').onsubmit=async e=>{e.preventDefault();const f=i=>$(i).value.trim(),bad=[['fn',!f('fn')],['ft',f('ft').replace(/\D/g,'').length<9]].filter(x=>x[1]);for(const i of['fn','ft'])$(i).removeAttribute('aria-invalid');
+ if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent='이름과 연락처를 확인해 주세요.';$(bad[0][0]).focus();return}$('err').textContent='';
+ let t;try{t=(await texts())[key()][0]}catch(x){$('err').textContent='신청 글을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';return}
+ const c=[['이름',f('fn')],['연락처',f('ft')],['현장',f('fa')],['필요',f('fw')],['시기',f('fd')],['요청',`손님용 화면에서 고름 · 치수는 예시입니다(${val('bath')==='y'?'욕조 있는 욕실':'손님 말씀: '+SZ[val('size')]}), 실측 필요`]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n');
+ t=t.replace(/^\[욕실 견적 요청\]\n+/,`[욕실 견적 요청]\n${c}\n\n`);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(y){}a.remove()}
+ window.__sent=t;if(ok){$('fnote').textContent='복사했습니다. 열린 카카오톡 채팅창을 길게 눌러 붙여넣어 주세요.';$('send').textContent='카톡 다시 열기';location.href='https://pf.kakao.com/_nzIrn/chat'}else $('err').textContent='복사가 되지 않았습니다. 화면을 캡처해 카카오톡으로 보내 주세요.'};
+// 매장 화면: 손님이 떠나면 처음으로
+let I=0,J=0;function idle(){if(!KIOSK)return;clearTimeout(I);I=setTimeout(()=>{if(!$('home').hidden){idle();return}let n=15;$('cnt').textContent=n;$('oi').hidden=false;clearInterval(J);J=setInterval(()=>{$('cnt').textContent=--n;if(n<=0){clearInterval(J);home();idle()}},1000)},$('oq').hidden?60000:120000)}
+for(const x of['pointerdown','keydown'])addEventListener(x,()=>{if(!$('oi').hidden){clearInterval(J);$('oi').hidden=true}idle()},{passive:true});idle();
+if(!load())show('home');addEventListener('hashchange',load);
+</script>
+</body>
+</html>
