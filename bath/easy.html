@@ -161,7 +161,7 @@ function stage(t,r,g,sz){const e=$('st');e.innerHTML='';const ph=g&&step.endsWit
  const shot=u=>{const im=new Image();im.onload=()=>{if(!cap.isConnected)return;e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(${u})`;e.prepend(d);cap.textContent=`${t[1]} · 실제 시공 사진`};im.src=u};base();
  if(ph.length){const w=document.createElement('div');w.className='thumbs';const all=[...ph.map(u=>[u,()=>shot(u)]),[b?`easy/t/${t[0]}.webp`:th(t),base]];w.innerHTML=all.map((a,i)=>`<button aria-label="${i<ph.length?'시공 사진 '+(i+1):'그림으로 본 모습'}" style="background-image:url(${a[0]})" class="${i?'':'on'}"></button>`).join('');[...w.children].forEach((x,i)=>x.onclick=()=>{[...w.children].forEach(y=>y.classList.toggle('on',y===x));all[i][1]()});e.append(w);shot(ph[0])}}
 const okBtn=(t,on=true)=>{$('ok').hidden=!t;$('ok').textContent=t||'';$('ok').disabled=!on};
-function go(k){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb();const[r,p]=k.split('.'),A=$('ask'),st=$('st');st.hidden=true;st.innerHTML='';$('bd').classList.remove('st');st.classList.toggle('lg',p==='gr');okBtn('');$('ok').onclick=null;look=null;let say='';
+function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb();const[r,p]=k.split('.'),A=$('ask'),st=$('st');st.hidden=true;st.innerHTML='';$('bd').classList.remove('st');st.classList.toggle('lg',p==='gr');okBtn('');$('ok').onclick=null;look=null;let say='';
  const q=opt(k);
  if(q){say=q.t;const n=q.o.length,cls=q.multi?'four':'stack';
   A.innerHTML=`<div><h1 class="h1">${esc(q.t)}</h1>${q.s?`<p class="sub">${esc(q.s)}</p>`:''}</div><div class="cards ${cls}" style="--n:${n}">${q.o.map((o,i)=>`<button class="cd${q.multi?(S.rooms||[]).includes(o[0])?' on':'':S[k]===o[0]?' on':''}" data-v="${o[0]}">${q.b&&!i?`<span class="badge">${q.b}</span>`:''}<i class="im" data-i="${i}" style="font-style:normal"></i><b>${esc(o[1])}</b><span>${esc(o[2]||'')}</span></button>`).join('')}</div>`;
@@ -173,8 +173,8 @@ function go(k){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb();cons
  else if(p==='tile')say=tilePage(r);
  else if(p==='gr')say=grPage(r);
  else say=goods(r,p);
- speak(say)}
-function reply(m){const s=document.createElement('div');s.id='say';s.setAttribute('role','status');s.textContent=m;document.body.append(s);speak(m);clearTimeout(tm);tm=setTimeout(next,1500)}
+ if(!quiet)speak(say)}
+function reply(m){const s=document.createElement('div');s.id='say';s.setAttribute('role','status');s.textContent=m;document.body.append(s);clearTimeout(tm);const t0=Date.now();let d=0;const fin=()=>{if(d||!s.isConnected)return;d=1;clearTimeout(tm);tm=setTimeout(next,Math.max(300,1500-(Date.now()-t0)))};/* 말이 끝나야 넘어감 · 끝났다는 신호가 안 오면 글자 수만큼 기다림 */const on=speak(m,fin);tm=setTimeout(fin,on?2500+m.length*260:0)}
 function next(){$('say')?.remove();const f=flow(),i=f.indexOf(step);if(edit){const n=f.slice(i+1).find(k=>!(k in S));if(n&&n.split('.')[0]===step.split('.')[0]||n&&step==='two'){go(n);return}edit='';done();return}
  const n=f[i+1];n?go(n):done()}
 // 타일: 추천 → 위에 시공 모습 → 「이걸로」 · 실물을 보고 이름으로 찾기
@@ -183,7 +183,7 @@ function tilePage(r){const R=recs(r),k=r+'.tile',A=$('ask');let cur=S[k]||R[0];c
  const set=i=>{cur=i;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c.dataset.v===i));stage(tl(i),r,0,szOf(r,tl(i)));okBtn(`「${tl(i)[1]}」로 할게요`)};set(cur);
  A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(b)set(b.dataset.v)};
  $('ok').onclick=()=>{if($('say'))return;if(S[k]!==cur)delete S[r+'.gr'];S[k]=cur;reply(`네, ${rn(r)} 타일은 「${tl(cur)[1]}」로 하겠습니다`)};$('other').onclick=()=>finder(r,i=>{S[k]=i;delete S[r+'.gr'];go(k)});
- return `${rn(r)} 추천 타일입니다. ${L.map(i=>tl(i)[1]).join(', ')}. 다른 타일이 좋으시면 실물을 보시고 이름을 찾아 주세요.`}
+ return `${rn(r)} 추천 타일입니다. ${L.map(i=>tl(i)[1]).join(', ')}.`}
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=s=>{const c=s.charCodeAt(0)-44032;return c>=0&&c<11172?CHO[c/588|0]:'A'};
 function finder(r,done){const A=$('ask');$('st').hidden=true;$('st').innerHTML='';$('bd').classList.remove('st');okBtn('');let c='',t='',q='',z=S[r+'.size']||'';const cs=[...new Set(TL.map(x=>cho(x[1])))].sort((a,b)=>a==='A'?1:b==='A'?-1:a.localeCompare(b));
  A.innerHTML=`<div><h1 class="h1">타일 이름을 찾아 주세요</h1><p class="sub">2층에서 마음에 든 타일 이름표를 보시고, 첫 글자를 누르세요</p></div><div class="chips" id="c1">${cs.map(x=>`<button data-c="${x}">${x==='A'?'영문':x}</button>`).join('')}</div><div class="chips" id="c2">${z?`<button data-z="${z}">${z}만 보기</button>`:''}${['iv','gr','dk'].map(x=>`<button data-t="${x}">${TONE[x]}</button>`).join('')}</div><input class="find" id="fq" placeholder="이름을 직접 쓰셔도 됩니다" aria-label="타일 이름" autocomplete="off"><div class="cards scroll" id="fl"></div>`;
@@ -219,7 +219,7 @@ function text(c){const A=[];for(const r of zones()){const t=tl(eff(r,'tile')),z=
   if(r[0]==='b')for(const p of['basin','toilet','tap','cab','drain']){const v=eff(r,p);if(p==='drain')A.push(`- 유가: ${DR.find(d=>d[0]===v)[1]} → 1개`);else{const o=fx(GN[p][0],v);A.push(`- ${GN[p][1]}: ${p==='cab'?'히든바스 ':''}${o[1]}${o[2]?` [${o[2]}]`:''} → 1${p==='tap'?'세트':'개'}`);if(p==='cab'&&o[5]!==1.2)A.push('거울: 상담 필요')}}A.push('')}
  return `[타일 상담 견적 요청]\n${c}\n\n${A.join('\n')}\n이대로 견적 부탁드립니다. (매장 상담 화면에서 고름 · 수량은 실측 후 확정)`}
 /* ===== 첫 화면 · 견적 · 직원 호출 ===== */
-function home(){clearTimeout(tm);$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();try{speechSynthesis.cancel()}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
+function home(){clearTimeout(tm);$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();UT=null;try{speechSynthesis.cancel()}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
 $('start').onclick=()=>{S={};edit='';ready.then(()=>go('rooms')).catch(()=>{$('start').textContent='다시 눌러 주세요';location.reload()})};$('again').onclick=home;
 const enc=()=>btoa(JSON.stringify(S)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function load(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return false;try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!Array.isArray(o.rooms)||!o.rooms.length)return false;S=o;for(const k of flow()){const v=S[k],p=k.split('.')[1];if(v===undefined)return S={},false;if(p==='tile'&&!tl(v)||p==='gr'&&!gr(v)||GN[p]&&(p==='drain'?!DR.some(d=>d[0]===v):!fx(GN[p][0],v)))return S={},false}done();return true}catch(e){S={};return false}}
@@ -236,12 +236,12 @@ $('cok').onclick=()=>{$('oc').hidden=true;clearInterval(BL)};
 if(!KIOSK)document.querySelectorAll('.call').forEach(b=>b.textContent='카톡 문의');
 /* 읽어 주기: 기기에 한국어 목소리가 있을 때만 */
 let VO=null,snd=KIOSK;const voices=()=>{try{VO=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null;$('snd').hidden=!VO;$('snd').textContent=snd?'소리 끄기':'소리 켜기'}catch(e){}};voices();try{speechSynthesis.onvoiceschanged=voices}catch(e){}
-$('snd').onclick=()=>{snd=!snd;voices();if(!snd)speechSynthesis.cancel()};
-function speak(t){if(!snd||!VO||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/×/g,' 에 ').replace(/[「」·]/g,' '));u.voice=VO;u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+$('snd').onclick=()=>{snd=!snd;voices();if(!snd){UT=null;speechSynthesis.cancel()}};
+let UT=null,sT=0;function speak(t,end){if(!snd||!VO||!t)return false;try{const y=speechSynthesis,u=new SpeechSynthesisUtterance(t.replace(/×/g,' 에 ').replace(/[「」·]/g,' '));u.voice=VO;u.lang='ko-KR';if(end)u.onend=u.onerror=()=>{if(UT===u)end()};UT=u;clearTimeout(sT);const busy=y.speaking||y.pending;if(busy)y.cancel();sT=setTimeout(()=>{if(UT===u)y.speak(u)},busy?120:0);return true}catch(e){return false}}
 /* 손님이 떠나면 처음으로(실물 보러 다녀올 시간 4분) */
 let I=0,J=0;function idle(){if(!KIOSK)return;clearTimeout(I);I=setTimeout(()=>{if(!$('home').hidden){idle();return}let n=30;$('cnt').textContent=n;$('oi').hidden=false;clearInterval(J);J=setInterval(()=>{$('cnt').textContent=--n;if(n<=0){clearInterval(J);home();idle()}},1000)},240000)}
 for(const x of['pointerdown','keydown','scroll'])addEventListener(x,()=>{if(!$('oi').hidden){clearInterval(J);$('oi').hidden=true}idle()},{passive:true,capture:true});idle();
-const ready=fetch('easy/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TL=d.T.sort((a,b)=>a[1].localeCompare(b[1],'ko'));for(const t of TL)T[t[0]]=t;F=d.F;fetch(SHEET).then(r=>r.ok?r.text():'').then(t=>{PH=csv(t).slice(1).filter(r=>r.length>4);if(step.endsWith('.tile')&&!$('st').hidden)go(step)}).catch(()=>{});return true});
+const ready=fetch('easy/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TL=d.T.sort((a,b)=>a[1].localeCompare(b[1],'ko'));for(const t of TL)T[t[0]]=t;F=d.F;fetch(SHEET).then(r=>r.ok?r.text():'').then(t=>{PH=csv(t).slice(1).filter(r=>r.length>4);if(step.endsWith('.tile')&&!$('st').hidden&&!$('say'))go(step,1)}).catch(()=>{});return true});
 show('home');ready.then(load).catch(()=>{});
 </script>
 </body>
