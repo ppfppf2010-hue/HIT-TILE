@@ -89,7 +89,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </head>
 <body>
 <section class="scr" id="home"><div class="pic" style="background-image:url(easy/home.webp)"></div><div class="shade"></div>
- <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.</p>
+ <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
  <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
 <section class="scr" id="q" hidden><div class="top"><ol id="crumb"></ol><button id="snd" hidden></button><button class="call" data-call>직원 호출</button></div>
  <div class="body" id="bd"><div class="stage" id="st" hidden></div><div class="ask" id="ask"></div></div>
@@ -174,7 +174,7 @@ function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb(
  else if(p==='gr')say=grPage(r);
  else say=goods(r,p);
  if(!quiet)speak(say)}
-function reply(m){const s=document.createElement('div');s.id='say';s.setAttribute('role','status');s.textContent=m;document.body.append(s);clearTimeout(tm);const t0=Date.now();let d=0;const fin=()=>{if(d||!s.isConnected)return;d=1;clearTimeout(tm);tm=setTimeout(next,Math.max(300,1500-(Date.now()-t0)))};/* 말이 끝나야 넘어감 · 끝났다는 신호가 안 오면 글자 수만큼 기다림 */const on=speak(m,fin);tm=setTimeout(fin,on?2500+m.length*260:0)}
+function reply(m,sp){const s=document.createElement('div');s.id='say';s.setAttribute('role','status');s.textContent=m;document.body.append(s);clearTimeout(tm);const t0=Date.now();let d=0;const fin=()=>{if(d||!s.isConnected)return;d=1;clearTimeout(tm);tm=setTimeout(next,Math.max(300,1500-(Date.now()-t0)))};/* 말이 끝나야 넘어감 · 끝났다는 신호가 안 오면 글자 수만큼 기다림 */const on=speak(sp||m,fin);tm=setTimeout(fin,on||0)}
 function next(){$('say')?.remove();const f=flow(),i=f.indexOf(step);if(edit){const n=f.slice(i+1).find(k=>!(k in S));if(n&&n.split('.')[0]===step.split('.')[0]||n&&step==='two'){go(n);return}edit='';done();return}
  const n=f[i+1];n?go(n):done()}
 // 타일: 추천 → 위에 시공 모습 → 「이걸로」 · 실물을 보고 이름으로 찾기
@@ -182,14 +182,14 @@ function tilePage(r){const R=recs(r),k=r+'.tile',A=$('ask');let cur=S[k]||R[0];c
  A.innerHTML=`<div><h1 class="h1">${esc(rn(r))} 추천 타일입니다</h1><p class="sub">눌러서 시공 모습을 비교해 보세요</p></div><div class="cards" style="--n:${L.length}">${L.map(i=>{const t=tl(i);return `<button class="cd" data-v="${i}"><i class="im" style="background-image:url(${th(t)})"></i><b>${esc(t[1])}</b><span>${szOf(r,t)}</span></button>`}).join('')}</div><button class="big sec" id="other">다른 타일로 할래요 (실물 보고 이름 찾기)</button>`;
  const set=i=>{cur=i;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c.dataset.v===i));stage(tl(i),r,0,szOf(r,tl(i)));okBtn(`「${tl(i)[1]}」로 할게요`)};set(cur);
  A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(b)set(b.dataset.v)};
- $('ok').onclick=()=>{if($('say'))return;if(S[k]!==cur)delete S[r+'.gr'];S[k]=cur;reply(`네, ${rn(r)} 타일은 「${tl(cur)[1]}」로 하겠습니다`)};$('other').onclick=()=>finder(r,i=>{S[k]=i;delete S[r+'.gr'];go(k)});
- return `${rn(r)} 추천 타일입니다. ${L.map(i=>tl(i)[1]).join(', ')}.`}
+ $('ok').onclick=()=>{if($('say'))return;if(S[k]!==cur)delete S[r+'.gr'];S[k]=cur;reply(`네, ${rn(r)} 타일은 「${tl(cur)[1]}」로 하겠습니다`,`네, ${tl(cur)[1]} 타일로 하겠습니다`)};$('other').onclick=()=>finder(r,i=>{S[k]=i;delete S[r+'.gr'];go(k)});
+ return `${rn(r)} 추천 타일입니다.`}
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=s=>{const c=s.charCodeAt(0)-44032;return c>=0&&c<11172?CHO[c/588|0]:'A'};
 function finder(r,done){const A=$('ask');$('st').hidden=true;$('st').innerHTML='';$('bd').classList.remove('st');okBtn('');let c='',t='',q='',z=S[r+'.size']||'';const cs=[...new Set(TL.map(x=>cho(x[1])))].sort((a,b)=>a==='A'?1:b==='A'?-1:a.localeCompare(b));
  A.innerHTML=`<div><h1 class="h1">타일 이름을 찾아 주세요</h1><p class="sub">2층에서 마음에 든 타일 이름표를 보시고, 첫 글자를 누르세요</p></div><div class="chips" id="c1">${cs.map(x=>`<button data-c="${x}">${x==='A'?'영문':x}</button>`).join('')}</div><div class="chips" id="c2">${z?`<button data-z="${z}">${z}만 보기</button>`:''}${['iv','gr','dk'].map(x=>`<button data-t="${x}">${TONE[x]}</button>`).join('')}</div><input class="find" id="fq" placeholder="이름을 직접 쓰셔도 됩니다" aria-label="타일 이름" autocomplete="off"><div class="cards scroll" id="fl"></div>`;
  const draw=()=>{const L=TL.filter(x=>(!c||cho(x[1])===c)&&(!t||x[6]===t)&&(!z||szOf(r,x)===z)&&(!q||nz(x[1]+x[2]).includes(nz(q))));$('fl').innerHTML=L.map(x=>`<button class="cd" data-v="${x[0]}"><i class="im" style="background-image:url(${th(x)})"></i><b>${esc(x[1])}</b><span>${x[3]}</span></button>`).join('')||'<p class="sub">찾는 타일이 없습니다. 「직원 호출」을 눌러 주세요.</p>';A.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c));A.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));A.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',!!z));$('fl').scrollTop=0};draw();
  A.querySelector('#c1').onclick=e=>{const b=e.target.closest('button');if(b){c=c===b.dataset.c?'':b.dataset.c;draw()}};A.querySelector('#c2').onclick=e=>{const b=e.target.closest('button');if(b){if(b.dataset.z)z=z?'':b.dataset.z;else t=t===b.dataset.t?'':b.dataset.t;draw()}};$('fq').oninput=e=>{q=e.target.value.trim();draw()};
- $('fl').onclick=e=>{const b=e.target.closest('.cd');if(b)done(b.dataset.v)};look=()=>go(step)}
+ speak('타일 이름을 찾아 주세요. 이름표를 보시고 첫 글자를 누르세요.');$('fl').onclick=e=>{const b=e.target.closest('.cd');if(b)done(b.dataset.v)};look=()=>go(step)}
 function grPage(r){const k=r+'.gr',t=tl(S[r+'.tile']),rec=recG(t),sz=szOf(r,t);let cur=S[k]||rec;$('st').hidden=false;$('bd').classList.add('st');const A=$('ask');
  A.innerHTML=`<div><h1 class="h1">추천 메지는 ${gr(rec)[1]}입니다</h1><p class="sub">메지는 타일 사이 줄 색입니다. 바꾸고 싶으시면 다른 색을 눌러 보세요.</p></div><div class="sw">${GR.map(g=>`<button data-v="${g[0]}">${g[0]===rec?'<span class="badge">추천</span>':''}<i style="background:${g[2]}"></i>${g[1]}<small>#${g[0]}</small></button>`).join('')}</div>`;
  const set=g=>{cur=g;A.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.v===g));stage(t,r,g,sz);okBtn(g===rec?'추천 메지로 할게요':`${gr(g)[1]} 메지로 할게요`)};set(cur);
@@ -198,7 +198,7 @@ function grPage(r){const k=r+'.gr',t=tl(S[r+'.tile']),rec=recG(t),sz=szOf(r,t);l
 const GN={basin:['basin','세면대'],toilet:['toilet','양변기'],tap:['faucet','수전'],cab:['cab','욕실장'],drain:['','유가']};
 const DR=[['d1','일반 유가','세면대 앞 바닥에 네모난 배수구'],['d2','라인 유가','샤워 벽을 따라 길쭉한 배수구']];
 function goods(r,p){const k=r+'.'+p,[f,nm]=GN[p],A=$('ask');
- const rowc=n=>n<=3?'cards stack':'cards scroll';const pick=(v,n)=>{S[k]=v;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c.dataset.v===v));reply(`네, 「${n}」로 하겠습니다`)};
+ const rowc=n=>n<=3?'cards stack':'cards scroll';const pick=(v,n)=>{S[k]=v;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c.dataset.v===v));reply(`네, 「${n}」로 하겠습니다`,p==='drain'?`네, ${n}로 하겠습니다`:p==='cab'?'네, 이 욕실장으로 하겠습니다':'네, 이 제품으로 하겠습니다')};
  if(p==='drain'){A.innerHTML=`<div><h1 class="h1">유가는 어떤 걸로 할까요?</h1><p class="sub">유가는 물이 빠지는 배수구입니다</p></div><div class="cards stack" style="--n:2">${DR.map(d=>`<button class="cd${S[k]===d[0]?' on':''}" data-v="${d[0]}"><i class="im" style="background-image:url(easy/t/${d[0]}.webp)"></i><b>${d[1]}</b><span>${d[2]}</span></button>`).join('')}</div>`;A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(b&&!$('say'))pick(b.dataset.v,DR.find(d=>d[0]===b.dataset.v)[1])};return '유가는 일반 유가와 라인 유가 중에 골라 주세요.'}
  const R=REC[f],more=p==='cab'?F.cab.filter(o=>!R.includes(o[0])):F[f].filter(o=>SHOW2F[f].includes(o[0])&&!R.includes(o[0]));let g='';
  const cd=(o,b)=>`<button class="cd${S[k]===o[0]?' on':''}" data-v="${o[0]}">${b?'<span class="badge">추천</span>':''}<i class="im ft" style="background-image:url(${o[3]})"></i><b>${esc(o[1])}</b><span>${esc(o[2].split(' · ')[0])}</span></button>`;
@@ -207,7 +207,7 @@ function goods(r,p){const k=r+'.'+p,[f,nm]=GN[p],A=$('ask');
  else A.innerHTML=`<div><h1 class="h1">추천 ${nm}입니다</h1><p class="sub">사진을 눌러 고르세요</p></div><div class="${rowc(R.length+more.length)}" style="--n:${R.length}">${R.map(i=>cd(fx(f,i),1)).join('')}${more.map(o=>cd(o)).join('')}</div><button class="big sec" data-call="${nm}">여기 없는 모델을 원하시면 직원 호출</button>`;
  A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(b&&!$('say'))pick(b.dataset.v,fx(f,b.dataset.v)[1])};return p==='cab'?'욕실장을 골라 주세요. 히든바스 욕실장입니다.':`추천 ${nm}입니다. 사진을 눌러 고르세요.`}
 $('back').onclick=()=>{clearTimeout(tm);$('say')?.remove();if(look){const f=look;look=null;f();return}const f=flow(),i=f.indexOf(step);if(edit){edit='';done();return}i>0?go(f[i-1]):home()};
-$('ok').onclick=null;const okMulti=()=>{if(step==='rooms'&&(S.rooms||[]).length){const a=S.rooms.map(r=>RN[r]).join(', ');reply(`네, ${a} 상담을 시작하겠습니다`)}};
+$('ok').onclick=null;const okMulti=()=>{if(step==='rooms'&&(S.rooms||[]).length){const a=S.rooms.map(r=>RN[r]).join(', ');reply(`네, ${a} 상담을 시작하겠습니다`,'네, 순서대로 상담을 시작하겠습니다.')}};
 document.addEventListener('click',e=>{if(e.target.id==='ok'&&step==='rooms'&&!$('say')&&!$('q').hidden)okMulti();const c=e.target.closest('[data-call]');if(c)call(c.dataset.call);if(e.target.closest('[data-x]'))e.target.closest('.ov').hidden=true});
 /* ===== 정리 ===== */
 function eff(r,p){return r==='b2'&&S['b2.same']==='y'?S['b1.'+p]:S[r+'.'+p]}
@@ -219,27 +219,36 @@ function text(c){const A=[];for(const r of zones()){const t=tl(eff(r,'tile')),z=
   if(r[0]==='b')for(const p of['basin','toilet','tap','cab','drain']){const v=eff(r,p);if(p==='drain')A.push(`- 유가: ${DR.find(d=>d[0]===v)[1]} → 1개`);else{const o=fx(GN[p][0],v);A.push(`- ${GN[p][1]}: ${p==='cab'?'히든바스 ':''}${o[1]}${o[2]?` [${o[2]}]`:''} → 1${p==='tap'?'세트':'개'}`);if(p==='cab'&&o[5]!==1.2)A.push('거울: 상담 필요')}}A.push('')}
  return `[타일 상담 견적 요청]\n${c}\n\n${A.join('\n')}\n이대로 견적 부탁드립니다. (매장 상담 화면에서 고름 · 수량은 실측 후 확정)`}
 /* ===== 첫 화면 · 견적 · 직원 호출 ===== */
-function home(){clearTimeout(tm);$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();UT=null;try{speechSynthesis.cancel()}catch(e){}if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
+function home(){clearTimeout(tm);$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();hush();if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
 $('start').onclick=()=>{S={};edit='';ready.then(()=>go('rooms')).catch(()=>{$('start').textContent='다시 눌러 주세요';location.reload()})};$('again').onclick=home;
 const enc=()=>btoa(JSON.stringify(S)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function load(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return false;try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!Array.isArray(o.rooms)||!o.rooms.length)return false;S=o;for(const k of flow()){const v=S[k],p=k.split('.')[1];if(v===undefined)return S={},false;if(p==='tile'&&!tl(v)||p==='gr'&&!gr(v)||GN[p]&&(p==='drain'?!DR.some(d=>d[0]===v):!fx(GN[p][0],v)))return S={},false}done();return true}catch(e){S={};return false}}
 const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
-$('go').onclick=async()=>{if(!KIOSK){$('of').hidden=false;return}$('oq').hidden=false;$('qr').textContent='';try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent='QR을 만들지 못했습니다. 직원 호출을 눌러 주세요.'}};
+$('go').onclick=async()=>{if(!KIOSK){$('of').hidden=false;return}$('oq').hidden=false;speak('휴대폰으로 큐알을 찍어 주세요.');$('qr').textContent='';try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent='QR을 만들지 못했습니다. 직원 호출을 눌러 주세요.'}};
 $('qok').onclick=home;
 $('form').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''});
 $('form').onsubmit=async e=>{e.preventDefault();const f=i=>$(i).value.trim(),bad=[['fn',!f('fn')],['ft',f('ft').replace(/\D/g,'').length<9]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent='이름과 연락처를 확인해 주세요.';$(bad[0][0]).focus();return}
  const t=text([['이름',f('fn')],['연락처',f('ft')],['현장',f('fa')],['필요',f('fw')],['시기',f('fd')]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n'));let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(y){}a.remove()}
  window.__sent=t;if(ok){$('fnote').textContent='복사했습니다. 열린 카카오톡 채팅창을 길게 눌러 붙여넣어 주세요.';$('send').textContent='카톡 다시 열기';location.href='https://pf.kakao.com/_nzIrn/chat'}else $('err').textContent='복사가 되지 않았습니다. 화면을 캡처해 카카오톡으로 보내 주세요.'};
 let AC=null,BL=0;function bell(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[[880,0],[660,.28]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)})}catch(e){}}
-function call(w){if(!KIOSK){location.href='https://pf.kakao.com/_nzIrn/chat';return}$('cmsg').textContent=w?`찾으시는 ${w}, 직원이 와서 안내해 드리겠습니다.`:'잠시만 기다려 주세요. 곧 도와드리겠습니다.';$('oc').hidden=false;bell();clearInterval(BL);let n=0;BL=setInterval(()=>{if(++n>20||$('oc').hidden){clearInterval(BL);return}bell()},3000)}
+function call(w){if(!KIOSK){location.href='https://pf.kakao.com/_nzIrn/chat';return}$('cmsg').textContent=w?`찾으시는 ${w}, 직원이 와서 안내해 드리겠습니다.`:'잠시만 기다려 주세요. 곧 도와드리겠습니다.';$('oc').hidden=false;hush();bell();setTimeout(()=>{if(!$('oc').hidden)speak('직원을 부르고 있습니다. 잠시만 기다려 주세요.')},1000);clearInterval(BL);let n=0;BL=setInterval(()=>{if(++n>20||$('oc').hidden){clearInterval(BL);return}bell()},3000)}
 $('cok').onclick=()=>{$('oc').hidden=true;clearInterval(BL)};
 if(!KIOSK)document.querySelectorAll('.call').forEach(b=>b.textContent='카톡 문의');
-/* 읽어 주기: 기기에 한국어 목소리가 있을 때만 */
-let VO=null,snd=KIOSK;const voices=()=>{try{VO=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null;$('snd').hidden=!VO;$('snd').textContent=snd?'소리 끄기':'소리 켜기'}catch(e){}};voices();try{speechSynthesis.onvoiceschanged=voices}catch(e){}
-$('snd').onclick=()=>{snd=!snd;voices();if(!snd){UT=null;speechSynthesis.cancel()}};
-let UT=null,sT=0;function speak(t,end){if(!snd||!VO||!t)return false;try{const y=speechSynthesis,u=new SpeechSynthesisUtterance(t.replace(/×/g,' 에 ').replace(/[「」·]/g,' '));u.voice=VO;u.lang='ko-KR';if(end)u.onend=u.onerror=()=>{if(UT===u)end()};UT=u;clearTimeout(sT);const busy=y.speaking||y.pending;if(busy)y.cancel();sT=setTimeout(()=>{if(UT===u)y.speak(u)},busy?120:0);return true}catch(e){return false}}
+/* 읽어 주기: 미리 만든 소리 파일(easy/v · voice.json = 화면 글 → [파일, 초]). 파일에 없는 글은 기기 목소리(있을 때만) */
+let VM={},VO=null,snd=KIOSK,UT=0,SRC=null,END=null;const AU=new Audio();AU.preload='auto';
+const sndUI=()=>{$('snd').hidden=false;$('snd').textContent=snd?'소리 끄기':'소리 켜기'};sndUI();
+const voices=()=>{try{VO=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}};voices();try{speechSynthesis.onvoiceschanged=voices}catch(e){}
+$('snd').onclick=()=>{snd=!snd;sndUI();if(!snd){const f=END;hush();f&&f()}};
+function hush(){UT++;END=null;try{AU.pause()}catch(e){}try{SRC&&SRC.stop()}catch(e){}SRC=null;try{speechSynthesis.cancel()}catch(e){}}
+// 끝나면 end() · 돌려주는 값 = 길어도 이만큼만 기다림(ms), 소리가 안 나는 글이면 0
+function speak(t,end){if(!snd||!t)return 0;hush();const id=UT,fin=()=>{if(UT!==id)return;UT++;const f=END;END=null;f&&f()};END=end||null;const m=VM[t];
+ if(m){const u='easy/v/'+m[0];let ok=0;const alt=()=>{if(ok||UT!==id)return;ok=1;try{AU.pause()}catch(e){}web(u,id,fin)};AU.onended=fin;AU.onplaying=()=>{ok=1};AU.onerror=alt;AU.src=u;try{const p=AU.play();p&&p.catch(alt)}catch(e){alt()}setTimeout(alt,2500);return m[1]*1000+4000}
+ console.info('녹음 없는 글:',t);if(!VO)return 0;try{const s=new SpeechSynthesisUtterance(t);s.voice=VO;s.lang='ko-KR';s.onend=s.onerror=fin;speechSynthesis.speak(s);return 2500+t.length*260}catch(e){return 0}}
+// 소리 재생기가 안 되는 기기: 다른 방법(WebAudio)으로 한 번 더
+function web(u,id,fin){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>{if(UT!==id)return;SRC=AC.createBufferSource();SRC.buffer=b;SRC.connect(AC.destination);SRC.onended=fin;SRC.start()}).catch(fin)}catch(e){fin()}}
+fetch('easy/voice.json').then(r=>r.json()).then(async v=>{VM=v;if(KIOSK)for(const k in v)await fetch('easy/v/'+v[k][0]).then(r=>r.arrayBuffer()).catch(()=>{})}).catch(()=>{});
 /* 손님이 떠나면 처음으로(실물 보러 다녀올 시간 4분) */
-let I=0,J=0;function idle(){if(!KIOSK)return;clearTimeout(I);I=setTimeout(()=>{if(!$('home').hidden){idle();return}let n=30;$('cnt').textContent=n;$('oi').hidden=false;clearInterval(J);J=setInterval(()=>{$('cnt').textContent=--n;if(n<=0){clearInterval(J);home();idle()}},1000)},240000)}
+let I=0,J=0;function idle(){if(!KIOSK)return;clearTimeout(I);I=setTimeout(()=>{if(!$('home').hidden){idle();return}let n=30;$('cnt').textContent=n;$('oi').hidden=false;speak('계속 상담하시겠어요?');clearInterval(J);J=setInterval(()=>{$('cnt').textContent=--n;if(n<=0){clearInterval(J);home();idle()}},1000)},240000)}
 for(const x of['pointerdown','keydown','scroll'])addEventListener(x,()=>{if(!$('oi').hidden){clearInterval(J);$('oi').hidden=true}idle()},{passive:true,capture:true});idle();
 const ready=fetch('easy/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TL=d.T.sort((a,b)=>a[1].localeCompare(b[1],'ko'));for(const t of TL)T[t[0]]=t;F=d.F;fetch(SHEET).then(r=>r.ok?r.text():'').then(t=>{PH=csv(t).slice(1).filter(r=>r.length>4);if(step.endsWith('.tile')&&!$('st').hidden&&!$('say'))go(step,1)}).catch(()=>{});return true});
 show('home');ready.then(load).catch(()=>{});
