@@ -6,7 +6,7 @@
 <title>히트타일 욕실 꾸미기</title>
 <meta name="claude:search" content="히트타일 욕실 꾸미기 — 쇼핑몰처럼 한 단계씩 제품을 골라 3D 욕실로 보는 도구. 먼저 욕실 크기(가로 · 세로 · 천장 높이 · 문 위치 · 샤워 자리 · 욕조)를 정하고, 2층 전시장 타일(이름표 목록) 벽 · 바닥, 아메리칸스탠다드 세면대 · 양변기 · 수전, 히든바스 욕실장, 거울, 젠다이 · 천장 · 악세사리를 카탈로그에서 하나씩 고르면 다음 단계로 넘어가고, 다 고르면 3D 욕실을 보여 준다. 사진으로 저장, 실사 렌더링 요청. 이름 · 연락처 · 현장을 적으면 예상 타일 박스 수와 구성코드가 들어간 견적 요청 글을 복사할 수 있고, 구성코드로 같은 욕실을 다시 연다. 「말로 상담」에서는 AI 상담원과 말이나 글로 대화하며 타일을 추천받고 고른 것이 욕실에 바로 담긴다. 가격은 문의.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<script>if(!/[?&]kiosk/.test(location.search)){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap";document.head.append(l)}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#101517);--card:light-dark(#ffffff,#1a2124);--ink:light-dark(#1b2226,#e8ecee);--mut:light-dark(#5d676c,#9aa6ab);--line:light-dark(#e1dcd3,#2b3438);--acc:#0d6e72;--acc2:light-dark(#0d6e72,#4fc1c4);--hot:#e0482d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -39,7 +39,7 @@ h2{font-size:22px;line-height:1.25;margin:2px 0 4px;letter-spacing:-.01em}
 .chips .chl{flex:none;align-self:center;font-size:13px;color:var(--mut);margin-right:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:4px}
 @media(max-width:460px){.grid{grid-template-columns:1fr 1fr;gap:8px}}
-.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;position:relative}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;position:relative;content-visibility:auto;contain-intrinsic-size:auto 340px}
 .card.on{border:2px solid var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 18%,transparent)}
 .card .ph{display:grid;place-items:center;aspect-ratio:1;background:#efece6 center/cover no-repeat}
 .card .ph.fit{background-color:#fff;background-size:contain}
@@ -152,7 +152,7 @@ dialog pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:
 <dialog id="ptdlg" aria-label="실사 사진"><img id="ptimg" alt="계산한 욕실 사진"><div class="row"><button class="pri" id="ptsave" hidden>사진 저장</button><button class="sec" id="ptback">돌아가기</button></div><p class="small" id="ptkind"></p></dialog>
 <dialog id="dlg"><h2 id="qt">견적 요청</h2><p class="small" id="qnote" style="margin:0 0 8px"></p><p class="small" id="qsaved" style="margin:0 0 8px;font-weight:700"></p><div id="qr"></div><div id="cust"><label>이름 *<input id="cname" autocomplete="name"></label><label>연락처 *<input id="ctel" type="tel" inputmode="tel" autocomplete="tel"></label><label class="w">현장 주소(동네까지만 적어도 됩니다)<input id="caddr" autocomplete="street-address"></label><label>필요한 것<select id="cway"><option>자재만 구매</option><option>시공도 상담 원함</option></select></label><label>희망 시기<select id="cwhen"><option>1개월 안</option><option>1~3개월</option><option>3개월 이후</option><option>아직 미정</option></select></label><label class="w">요청사항<input id="cmemo"></label></div><pre id="qtext"></pre><div class="row"><button class="pri" id="copy">글 복사</button><a class="pri" href="https://pf.kakao.com/_nzIrn" target="_blank" rel="noopener">카톡 채널 열기</a><button class="sec" id="close">닫기</button></div><p class="small">카톡 채널: pf.kakao.com/_nzIrn · 가격은 견적 때 안내해 드립니다</p></dialog>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"}}</script>
 <script>
 {
 const W36=[
@@ -316,7 +316,8 @@ const Q={},FG={},FC={};let advT=0,toastT=0,TK=[];
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 function snap(){window.claude?.hot?.snapshot(()=>({S,step,C,TK}))}
 function go(k){if(!k)return;clearTimeout(advT);step=k;snap();render();scrollTo({top:0})}
-const phCss=(c,o)=>c.tile?`background-image:url(${o.img});background-color:${o.c}`:o.ph?`background-image:url(${o.ph})`:`background:${o.sw&&o.sw!=='transparent'?o.sw:'#f1efeb'}`;
+const TH='th/';
+const phCss=(c,o)=>c.tile?`background-image:url(${o.img.replace('tiles/','tiles/'+TH)});background-color:${o.c}`:o.ph?`background-image:url(${o.ph})`:`background:${o.sw&&o.sw!=='transparent'?o.sw:'#f1efeb'}`;
 function chipI(k){const c=get(k);if(!c)return '';const o=pick(k);if(o.none||(k==='mirror'&&S.mirror==='none'))return '<i>—</i>';return `<i class="${c.tile?'':'fit'}" style="${phCss(c,o)}"></i>`}
 function drawSteps(){$('steps').innerHTML=STEPS.map(([k,n],i)=>`<button data-s="${k}"${k===step?' aria-current="step"':''}>${k==='frame'?`<i>${i+1}</i>`:k==='fin'?`<i>${i+1}</i>`:k==='v3d'?'<i>3D</i>':chipI(k)}<span>${k==='frame'?`${S.fw}×${S.fd}`:n}</span></button>`).join('');
  const cur=$('steps').querySelector('[aria-current]');if(cur){const s=$('steps');s.scrollLeft=cur.offsetLeft-s.clientWidth/2+cur.offsetWidth/2}}
@@ -349,7 +350,7 @@ function drawCat(hd){$('page').innerHTML=hd+`<h2>${TITLE[step]}</h2><p class="su
   (step==='cab'?`<div class="chips scroll" role="group" aria-label="몸통 색"><b class="chl">장 색</b>${CABC.map(g=>`<button aria-pressed="${S.cabc===g.id}" data-cc="${g.id}"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2);background:${g.c}"></i>${g.n}</button>`).join('')}</div><div class="chips scroll"><b class="chl">하부 조명</b>${[['on','넣기'],['off','빼기']].map(([v,n])=>`<button aria-pressed="${S.led===v}" data-led="${v}">${n}</button>`).join('')}</div>`:'')+'<div id="fl"></div><div id="list"></div>';drawList()}
 function card(c,o,rec){const sel=step==='floor'?S.floor===o.id:S[step]===o.id;
  return `<button class="card${sel?' on':''}" data-o="${esc(o.id)}">${rec?'<span class="badge">추천</span>':''}<i class="ph${c.tile?'':' fit'}" style="${phCss(c,o)}">${!c.tile&&!o.ph&&!o.sw?'<em>사진 준비 중</em>':''}</i><span class="bd"><b class="nm">${esc(o.n)}</b>${o.code?`<span class="cd">${esc(o.code)}</span>`:''}${o.d?`<span class="cd">${esc(o.d)}</span>`:''}${c.tile?`<span class="cd">${grp(o)}</span>`:''}${o.m?'<span class="cd">3D는 비슷한 모양</span>':''}<span class="pr">가격 문의</span><span class="go">${sel?'선택됨 ✓':'선택'}</span></span></button>`}
-function sameCard(){const f=floorFor(pick('wall')),sel=S.floor==='=';return `<button class="card${sel?' on':''}" data-o="="><span class="badge">추천</span><i class="ph" style="background-image:url(${f.img});background-color:${f.c}"></i><span class="bd"><b class="nm">벽과 같은 타일</b><span class="cd">${esc(f.n)} · ${grp(f)}</span><span class="pr">가격 문의</span><span class="go">${sel?'선택됨 ✓':'선택'}</span></span></button>`}
+function sameCard(){const f=floorFor(pick('wall')),sel=S.floor==='=';return `<button class="card${sel?' on':''}" data-o="="><span class="badge">추천</span><i class="ph" style="background-image:url(${f.img.replace('tiles/','tiles/'+TH)});background-color:${f.c}"></i><span class="bd"><b class="nm">벽과 같은 타일</b><span class="cd">${esc(f.n)} · ${grp(f)}</span><span class="pr">가격 문의</span><span class="go">${sel?'선택됨 ✓':'선택'}</span></span></button>`}
 function noneCard(rec){const sel=S[step]==='none';return `<button class="card${sel?' on':''}" data-o="none">${rec?'<span class="badge">추천</span>':''}<i class="ph none"><em>필요 없음</em></i><span class="bd"><b class="nm">필요 없음</b><span class="cd">${rec?'욕실장 문이 거울이라 이걸로 충분':'이 자리는 비워 둡니다'}</span><span class="go">${sel?'선택됨 ✓':'선택'}</span></span></button>`}
 function drawList(){const c=get(step),q=norm(Q[step]);let L=c.o.filter(o=>!o.none),fl='';
  if(q)L=L.filter(o=>norm([o.n,o.code,o.d,o.gp,o.id,c.tile?grp(o):''].join(' ')).includes(q));
@@ -442,6 +443,7 @@ const KIOSK=/[?&]kiosk/.test(location.search),WEB=/github\.io$/.test(location.ho
 let R3=null,R3P=null,kT=0;
 function kTouch(){clearTimeout(kT);kT=setTimeout(()=>{$('talk').hidden=true;talkReset();scrollTo(0,0)},180000)}
 if(KIOSK)for(const x of['pointerdown','keydown','wheel','touchmove'])addEventListener(x,kTouch,{passive:true});
+if(KIOSK)setTimeout(()=>{for(const u of['build/three.module.min.js','examples/jsm/controls/OrbitControls.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/environments/RoomEnvironment.js','examples/jsm/objects/Reflector.js','examples/jsm/lights/RectAreaLightUniformsLib.js']){const l=document.createElement('link');l.rel='modulepreload';l.href='https://cdn.jsdelivr.net/npm/three@0.165.0/'+u;document.head.append(l)}},2500);
 let QRP=null;const qrLib=()=>QRP||(QRP=new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';e.onload=ok;e.onerror=()=>{QRP=null;no()};document.head.append(e)}));
 const shareUrl=()=>location.origin+location.pathname+'#ht='+encodeURIComponent(mkCode());
 async function kioskQr(){$('qt').textContent='휴대폰으로 이어서 하기';$('qnote').textContent='휴대폰 카메라로 QR을 비추면 지금 만든 욕실이 그대로 열립니다. 거기서 「이대로 견적 받기」를 누르시면 됩니다.';$('qsaved').textContent='';
@@ -458,6 +460,7 @@ async function start3d(){
  $('load').remove();
  const QS=new URLSearchParams(location.search);
  const LOW=QS.has('low')||matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700;
+ let LITE=KIOSK||QS.has('lite'),MOV=0,slowN=0,lastT=0;
  let W=2.5,D=1.8,H=2.3,XP=-.4,BX=.02,TX=.82,NX0=.43,MIR=1,LY=layout(),VIEWS,DLP,CP;const JD=.15,JH=1.05;
  function applyLayout(){LY=layout();({W,D,H,XP,BX,TX,NX0}=LY);MIR=LY.mir;
   const fz=D/2-.4;let z3=-D/2+.6;if(fz-.2<z3+.08&&Math.abs(TX-(W/2-.4))<.35)z3=Math.max(-D/2+.3,fz-.32);
@@ -466,14 +469,15 @@ async function start3d(){
   const k=Math.max(1,W/2.5,D/1.8);
   VIEWS={front:{p:[.26*W*MIR,1.6,D/2+1.4*k],t:[.09*W*MIR,1.0,-D/2+.2]},shower:{p:[.54*W*MIR,1.6,.89*D+.3*(k-1)],t:[(LY.compact?-W/2+.45:(-W/2+XP)/2+.125)*MIR,1.05,LY.compact?D/4:-.22*D]},top:{p:[.01,5.4*k,.35],t:[0,.6,0]}}}
  applyLayout();
- R.setPixelRatio(Math.min(devicePixelRatio,LOW?1.5:2));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(QS.get('exp')||.9);
- R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+ const PR0=Math.min(devicePixelRatio,LOW?1.5:2);let PR=LITE?Math.min(PR0,1):PR0;R.setPixelRatio(PR);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+(QS.get('exp')||.9);
+ R.shadowMap.enabled=true;if(LITE){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true}R.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.05,50);
  cam.position.set(...VIEWS.front.p);
  const ctl=new OrbitControls(cam,cv);ctl.target.set(...VIEWS.front.t);ctl.enableDamping=true;ctl.minDistance=1.6;ctl.maxDistance=6.5;ctl.maxPolarAngle=1.52;ctl.enablePan=false;
  ctl.autoRotate=false;ctl.autoRotateSpeed=.7;
  ctl.addEventListener('start',()=>ctl.autoRotate=false);
- let dirty=true,PT=null;const inv=()=>{dirty=true};ctl.addEventListener('change',inv);
+ let dirty=true,PT=null;const inv=()=>{dirty=true;R.shadowMap.needsUpdate=true};ctl.addEventListener('change',()=>{dirty=true;if(LITE)moving()});
+ let mT=0;const moving=()=>{if(!MOV){MOV=1;R.setPixelRatio(PR*.6)}clearTimeout(mT);mT=setTimeout(()=>{MOV=0;R.setPixelRatio(PR);dirty=true},180)};
  const roomEnv=new RoomEnvironment(R);
  const envTex=(()=>{const pm=new THREE.PMREMGenerator(R),t=pm.fromScene(roomEnv,.04).texture;pm.dispose();return t})();
  sc.environment=envTex;sc.environmentIntensity=.34;
@@ -483,7 +487,7 @@ async function start3d(){
  const spot=SPOTS[1];spot.castShadow=true;spot.shadow.mapSize.setScalar(LOW?1024:2048);spot.shadow.camera.near=.1;spot.shadow.camera.far=4;spot.shadow.bias=-.0006;spot.shadow.normalBias=.03;spot.shadow.radius=4;
  const fill=new THREE.HemisphereLight(0xfff8f0,0xd6cfc4,+(QS.get('hemi')||.22));sc.add(fill);
  const mat=(c,r=.5,m=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));
- const phys=(c,r,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:r,metalness:0},o));
+ const phys=(c,r,o={})=>{if(LITE){const{clearcoat,clearcoatRoughness,ior,specularIntensity,...q}=o;return mat(c,r,0,q)}return new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:r,metalness:0},o))};
  const ceramic=envI(phys('#f7f7f3',.1,{specularIntensity:1,ior:1.5}),1.0),dark=mat('#2e2e2e',.6),slotMat=mat('#151515',.8);
  const plastic=envI(phys('#f4f4f1',.35,{clearcoat:.4,clearcoatRoughness:.2}),.8),steel=envI(mat('#cfd2d4',.28,1),1.6);
  const FIN={satin:envI(mat('#c4c4c0',.36,1),1.5),nickel:envI(mat('#cdc6b8',.3,1),1.7),chrome:envI(mat('#f2f4f6',.05,1),1.9),black:envI(phys('#1b1b1b',.55,{clearcoat:.25,clearcoatRoughness:.5}),.9),gold:envI(mat('#e2bd78',.24,1),1.7)};
@@ -491,7 +495,7 @@ async function start3d(){
  const mirrorGlass=envI(mat('#e9eef0',.02,1),1.4);
  const REFL=new Set();
  function mirrorFace(g,geo,x,y,z,tw,th){const r=new Reflector(geo,{textureWidth:tw||(LOW?320:640),textureHeight:th||(LOW?420:840),clipBias:.001,color:0xd2d6d5,multisample:LOW?0:4});r.position.set(x,y,z);r.userData.refl=1;
-  const ob=r.onBeforeRender;r.onBeforeRender=function(...a){const v=[];for(const k in walls){v.push(walls[k].g.visible);walls[k].g.visible=true}const cv=ceil.visible;ceil.visible=true;const sib=this.parent.children.filter(o=>o!==this&&o.visible);sib.forEach(o=>o.visible=false);ob.apply(this,a);sib.forEach(o=>o.visible=true);let i=0;for(const k in walls)walls[k].g.visible=v[i++];ceil.visible=cv};
+  const ob=r.onBeforeRender;let once=0;r.onBeforeRender=function(...a){if(LITE&&MOV&&once)return;once=1;const v=[];for(const k in walls){v.push(walls[k].g.visible);walls[k].g.visible=true}const cv=ceil.visible;ceil.visible=true;const sib=this.parent.children.filter(o=>o!==this&&o.visible);sib.forEach(o=>o.visible=false);ob.apply(this,a);sib.forEach(o=>o.visible=true);let i=0;for(const k in walls)walls[k].g.visible=v[i++];ceil.visible=cv};
   g.add(r);REFL.add(r);return r}
  const glassMat=()=>envI(phys('#eef6f6',.03,{transparent:true,opacity:.16,ior:1.5,specularIntensity:1,depthWrite:false}),1.6);
  const GLASS=[];const gmat=()=>{const g=glassMat();GLASS.push(g);return g};
@@ -511,8 +515,8 @@ async function start3d(){
  const loadImg=(src,ok)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>console.warn('타일 사진 없음',src);im.src=src};
  const refresh=o=>{for(const k in texCache)if(k.startsWith(o.id+'|'))delete texCache[k];if(['wall','floor','pt'].some(k=>pick(k).id===o.id)){setTiles();buildJendai();buildPoint();holes()}};
  function needImgs(o){if(!o.img||(o.id in IMG))return;IMG[o.id]=null;loadImg(o.img,im=>{IMG[o.id]=flat(im);refresh(o)});
-  if(o.fn){FACES[o.id]=[];let n=0;for(let i=1;i<=o.fn;i++)loadImg(o.img.replace(/[^/]+$/,`${o.id}_f${i}.jpg`),im=>{FACES[o.id].push(flat(im));if(++n===o.fn)refresh(o)})}}
- function flat(im){const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  if(o.fn){FACES[o.id]=[];let n=0;const fn=LITE?Math.min(4,o.fn):o.fn;for(let i=1;i<=fn;i++)loadImg(o.img.replace(/[^/]+$/,`${o.id}_f${i}.jpg`),im=>{FACES[o.id].push(flat(im));if(++n===fn)refresh(o)})}}
+ function flat(im){if(LITE)return im;const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const lo=document.createElement('canvas');lo.width=lo.height=3;const lx=lo.getContext('2d',{willReadFrequently:true});lx.drawImage(im,0,0,3,3);const ld=lx.getImageData(0,0,3,3).data,mean=[0,0,0];for(let i=0;i<36;i+=4)for(let k=0;k<3;k++)mean[k]+=ld[i+k]/9;
   const bg=document.createElement('canvas');bg.width=w;bg.height=h;const bx=bg.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(lo,.5,.5,2,2,0,0,w,h);
   const D=x.getImageData(0,0,w,h),P=D.data,L=bx.getImageData(0,0,w,h).data;for(let i=0;i<P.length;i+=4)for(let k=0;k<3;k++)P[i+k]=Math.min(255,P[i+k]*Math.pow(mean[k]/Math.max(8,L[i+k]),.7));
@@ -546,13 +550,14 @@ async function start3d(){
   xn.putImageData(dn,0,0);xr.putImageData(dr,0,0);
   const mk=c=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=ANI;return t};
   return nrmCache[o.id]={n:mk(cn),r:mk(cr),gloss}}
- function dress(m,o,wm,hm,rot,gr){const P=PMS(o),T=tileTex(o,gr),Nm=tileNrm(o),cl=t=>{const c=t.clone();c.needsUpdate=true;if(rot){c.rotation=Math.PI/2;c.repeat.set(hm/P,wm/P)}else{c.rotation=0;c.repeat.set(wm/P,hm/P)}return c};
+ function dress(m,o,wm,hm,rot,gr){const P=PMS(o),T=tileTex(o,gr),Nm=m.isMeshLambertMaterial?null:tileNrm(o),cl=t=>{const c=t.clone();c.needsUpdate=true;if(rot){c.rotation=Math.PI/2;c.repeat.set(hm/P,wm/P)}else{c.rotation=0;c.repeat.set(wm/P,hm/P)}return c};
   for(const k of['map','normalMap','roughnessMap','clearcoatMap'])m[k]&&m[k].dispose();
-  m.map=cl(T);m.normalMap=cl(Nm.n);m.roughnessMap=cl(Nm.r);m.roughness=1;m.normalScale.set(1,1);
+  m.map=cl(T);if(!Nm){m.emissiveMap=m.map;m.needsUpdate=true;inv();return}
+  m.normalMap=cl(Nm.n);m.roughnessMap=cl(Nm.r);m.roughness=1;m.normalScale.set(1,1);
   m.clearcoat=Nm.gloss?.8:0;m.clearcoatRoughness=.06;m.clearcoatMap=Nm.gloss?cl(Nm.r):null;envI(m,Nm.gloss?.62:.42);m.needsUpdate=true;inv()}
  function aoTex(w,h,e){return cvTex(256,(x,s)=>{x.fillStyle='#fff';x.fillRect(0,0,s,s);const g=(x0,y0,x1,y1,a)=>{const gr=x.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,s,s)};
   const fx=s*.16/w,fy=s*.16/h;if(e.l)g(0,0,fx,0,e.l);if(e.r)g(s,0,s-fx,0,e.r);if(e.t)g(0,0,0,fy,e.t);if(e.b)g(0,s,0,s-fy,e.b)})}
- const tileMat=()=>new THREE.MeshPhysicalMaterial({color:'#fff',roughness:.7});
+ const tileMat=()=>LITE?new THREE.MeshLambertMaterial({color:'#fff',emissive:'#fff',emissiveIntensity:.36}):new THREE.MeshPhysicalMaterial({color:'#fff',roughness:.7});
  let room=null,walls={},fm,floor,base,ceil,LENS,CMAIN,CMAT;
  function buildRoom(){if(room){sc.remove(room);room.traverse(o=>{if(o.isMesh){o.geometry.dispose()}if(o.userData.refl){REFL.delete(o);o.dispose&&o.dispose()}if(o.userData.blob)BLOBS.delete(o)})}
  for(const k in G)delete G[k];
@@ -603,7 +608,8 @@ async function start3d(){
  const loadMod=(k,done)=>{if(MOD[k]||LOADING[k])return;LOADING[k]=1;const fail=e=>{console.warn('모델 없음 — 기본 도형 사용',GLB[k],e)};
   fetch(GLB[k]).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{for(const x of[...(j.buffers||[]),...(j.images||[])])if(x.uri&&x.uri.startsWith('data:'))x.uri=d2b(x.uri);
    ldr.parse(JSON.stringify(j),'',g=>{MOD[k]=g.scene;done()},fail)}).catch(fail)};
- for(const k in GLB)if(!k.startsWith('std_'))loadMod(k,buildAll);
+ let bT=0;const buildSoon=()=>{clearTimeout(bT);bT=setTimeout(buildAll,120)};
+ for(const k in GLB)if(!k.startsWith('std_')&&!(LITE&&['plat','toilet','basin'].includes(k)))loadMod(k,buildSoon);
  const G={};const grp=(k,parent)=>{if(G[k]){G[k].traverse(o=>{if(o.userData.refl){REFL.delete(o);o.dispose()}if(o.userData.blob)BLOBS.delete(o)});G[k].parent.remove(G[k])}const g=new THREE.Group();parent.add(g);inv();return G[k]=g};
  const jendaiOn=()=>S.jendai==='on',WF=()=>-D/2+(jendaiOn()?JD:0),jX0=()=>XP;
  const counterMat=phys('#ece4d2',.3,{clearcoat:.5,clearcoatRoughness:.15});
@@ -621,6 +627,7 @@ async function start3d(){
  function buildToilet(){const g=grp('toilet',walls.back.items);const z=-D/2,id=mid(pick('toilet'));
   blob(g,TX,z+.33,.5,.75,.62);
   if(GLB[id]&&!MOD[id])loadMod(id,()=>{if(mid(pick('toilet'))===id)buildToilet()});
+  if(!GLB[id]&&!MOD.toilet)loadMod('toilet',buildSoon);
   const key=id==='plat'?'plat':(GLB[id]&&MOD[id]?id:'toilet');
   if(place(key,g,[TX,0,z],0))return;
   const t=new THREE.Group();t.position.set(TX,0,z+.02);g.add(t);
@@ -678,7 +685,7 @@ async function start3d(){
   for(const s of[-1,1])cyl(.006,.006,.035,Ch,x+s*(w/2-.03),y-.017,z0+bd-.03,g,12);
   if(S.led==='off')return;
   const strip=box(w-.04,.006,.012,new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff6ea',emissiveIntensity:4}),x,y-.004,z0+bd-.05,g);strip.castShadow=false;
-  const ra=new THREE.RectAreaLight(LC,+(QS.get('led')||14),w-.04,.025);ra.position.set(x,y-.009,z0+bd-.05);g.add(ra);ra.lookAt(x,0,z0+bd-.05);
+  if(!LITE){const ra=new THREE.RectAreaLight(LC,+(QS.get('led')||14),w-.04,.025);ra.position.set(x,y-.009,z0+bd-.05);g.add(ra);ra.lookAt(x,0,z0+bd-.05)}
   if(!glowTex)glowTex=cvTex(128,(c,s)=>{const gr=c.createLinearGradient(0,0,0,s);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,s,s);
    c.globalCompositeOperation='destination-in';const hz=c.createLinearGradient(0,0,s,0);hz.addColorStop(0,'rgba(0,0,0,0)');hz.addColorStop(.1,'rgba(0,0,0,1)');hz.addColorStop(.9,'rgba(0,0,0,1)');hz.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=hz;c.fillRect(0,0,s,s)});
   const gh=Math.min(.45,y-(jendaiOn()?JH:0)),gm=new THREE.MeshBasicMaterial({color:LC,map:glowTex,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
@@ -750,7 +757,7 @@ async function start3d(){
  function buildCeil(){const g=grp('cstep',ceil),on=S.ceil==='step'&&!LY.compact,dh=.1;CMAIN.position.y=on?-dh:0;SPOTS.forEach((l,i)=>{l.position.y=H-.03-(on&&DLP[i][0]>XP?dh:0)});if(!on)return;
   const sl=box(W/2-XP,dh,D,CMAT,(XP+W/2)/2,H-dh/2,0,g);sl.castShadow=false;
   const WC=0xffc98a,st=box(.012,.012,D-.02,new THREE.MeshStandardMaterial({color:'#fff',emissive:'#ffd39a',emissiveIntensity:5}),XP-.008,H-dh+.012,0,g);st.castShadow=false;
-  const ra=new THREE.RectAreaLight(WC,+(QS.get('cove')||10),D-.04,.03);ra.position.set(XP-.015,H-dh+.01,0);g.add(ra);ra.lookAt(-W/2,H-.25,0);
+  if(!LITE){const ra=new THREE.RectAreaLight(WC,+(QS.get('cove')||10),D-.04,.03);ra.position.set(XP-.015,H-dh+.01,0);g.add(ra);ra.lookAt(-W/2,H-.25,0)}
   if(!cglow)cglow=cvTex(128,(c,s)=>{const gr=c.createLinearGradient(0,0,0,s);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,s,s)});
   const gm=new THREE.MeshBasicMaterial({color:WC,map:cglow,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   const gl=(w,x,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.5),gm);m.position.set(x,H-.25,z);m.rotation.y=ry;m.userData.blob=1;BLOBS.add(m);g.add(m)};
@@ -765,11 +772,13 @@ async function start3d(){
  const tmp=new THREE.Vector3();
  function vis(){if(!room)return;for(const k in walls){const w=walls[k];w.g.visible=tmp.copy(cam.position).sub(w.c).dot(w.n)<0}ceil.visible=cam.position.y<H-.02}
  (function loop(){requestAnimationFrame(loop);if(PT){PT.step();return}
-  if(fly){fly.t=Math.min(1,fly.t+.04);const e=1-(1-fly.t)**3;cam.position.lerpVectors(fly.from,fly.to,e);ctl.target.lerpVectors(fly.tf,fly.tt,e);dirty=true;if(fly.t>=1)fly=null}
+  if(fly){fly.t=Math.min(1,fly.t+.04);const e=1-(1-fly.t)**3;cam.position.lerpVectors(fly.from,fly.to,e);ctl.target.lerpVectors(fly.tf,fly.tt,e);dirty=true;if(LITE)moving();if(fly.t>=1)fly=null}
   if(ctl.update())dirty=true;if(ctl.autoRotate)dirty=true;
-  if(!dirty)return;dirty=false;vis();R.render(sc,cam)})();
+  if(!dirty){lastT=0;return}dirty=false;vis();R.render(sc,cam);
+  if(!LITE){const t=performance.now(),d=lastT?t-lastT:0;lastT=t;if(d>70&&d<1500)slowN++;else if(d)slowN=Math.max(0,slowN-1);if(slowN>12)goLite()}})();
+ function goLite(){LITE=true;PR=Math.min(PR0,1);R.setPixelRatio(PR);R.shadowMap.autoUpdate=false;const p=cam.position.clone(),t=ctl.target.clone();rebuild();cam.position.copy(p);ctl.target.copy(t);ctl.update();inv()}
  window.__bath={R,sc,cam,ctl,inv,get room(){return room},get LY(){return LY}};
- R3={rebuild,shot(){vis();R.render(sc,cam);return cv.toDataURL('image/png')}};rebuild();
+ R3={rebuild,shot(){clearTimeout(mT);MOV=0;R.setPixelRatio(PR);vis();R.render(sc,cam);return cv.toDataURL('image/png')}};rebuild();
  const gl2=R.getContext(),canPT=QS.get('mode')!=='fallback'&&typeof WebGL2RenderingContext!=='undefined'&&gl2 instanceof WebGL2RenderingContext&&R.extensions.has('EXT_color_buffer_float');
  $('ptback').addEventListener('click',()=>$('ptdlg').close());
  const ptb=$('ptbtn');ptb.hidden=false;
