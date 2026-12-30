@@ -117,6 +117,8 @@ const REC={
  basin:['plat_round_semi','std_plat_semi'],toilet:['std_wave_s2_eco','plat'],faucet:['rv_satin','rv_chrome','rv_graph'],cab:['h1820','h1926','h1817']};
 // 2층에 전시된 도기만 「더 보기」에 나온다(비어 있으면 추천만 나오고 나머지는 직원 호출)
 const SHOW2F={basin:[],toilet:[],faucet:[]};
+// 첫 화면 공간 사진(실제 시공: 현관 노바 화이트 · 주방 MUS · 욕실 에픽 6602). 사진이 없으면 그림으로 나온다
+const ROOM={en:'easy/room/en.jpg',kt:'easy/room/kt.jpg',b1:'easy/room/b1.jpg',vr:''};
 const GR=[['200','백색','#efede8'],['249','베이지','#d3c5ad'],['273','그레이','#b3b2ad'],['211','다크그레이','#6d6e6c'],['205','다크코코아','#5b4a3e']];
 const RN={en:'현관',kt:'주방',b1:'욕실',b2:'안방욕실',vr:'베란다'},TONE={iv:'아이보리 · 베이지',gr:'그레이',dk:'다크'},SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQgE_L-8dwsI0dR17jd3FMvZY7VdoL1WOYSkLlBwprxexHQ_A9hWl4k5V8Im2Ja7qVcmhkJ9l_JoV7a/pub?output=csv';
 let T={},TL=[],F={},PH=[],S={},step='',edit='',look=null,tm=0;
@@ -165,7 +167,7 @@ function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb(
  const q=opt(k);
  if(q){say=q.t;const n=q.o.length,cls=q.multi?'four':'stack';
   A.innerHTML=`<div><h1 class="h1">${esc(q.t)}</h1>${q.s?`<p class="sub">${esc(q.s)}</p>`:''}</div><div class="cards ${cls}" style="--n:${n}">${q.o.map((o,i)=>`<button class="cd${q.multi?(S.rooms||[]).includes(o[0])?' on':'':S[k]===o[0]?' on':''}" data-v="${o[0]}">${q.b&&!i?`<span class="badge">${q.b}</span>`:''}<i class="im" data-i="${i}" style="font-style:normal"></i><b>${esc(o[1])}</b><span>${esc(o[2]||'')}</span></button>`).join('')}</div>`;
-  A.querySelectorAll('.im').forEach((e,i)=>{const o=q.o[i];if(q.multi){const m={en:'ht018',kt:'ht063',vr:'ht227'}[o[0]];if(m)scene(e,o[0],tl(m),recG(tl(m)));else e.style.backgroundImage='url(easy/t/epic6601.webp)'}else if(q.txt){if(k==='two')e.innerHTML=(o[0]==='n'?['epic6601']:['epic6601','epic6604']).map((x,j,a)=>`<i style="position:absolute;top:0;bottom:0;left:${j*100/a.length}%;width:${100/a.length}%;border-right:3px solid #fff;background:url(easy/t/${x}.webp) center/cover"></i>`).join('');else e.style.backgroundImage=o[0]==='y'?`url(easy/t/${S['b1.tile']}.webp)`:'url(easy/t/epic6604.webp)'}
+  A.querySelectorAll('.im').forEach((e,i)=>{const o=q.o[i];if(q.multi){if(ROOM[o[0]]){e.style.backgroundImage=`url(${ROOM[o[0]]})`;e.style.backgroundPosition='center 70%'}else{const m=tl('ht227');scene(e,o[0],m,recG(m))}}else if(q.txt){if(k==='two')e.innerHTML=(o[0]==='n'?['epic6601']:['epic6601','epic6604']).map((x,j,a)=>`<i style="position:absolute;top:0;bottom:0;left:${j*100/a.length}%;width:${100/a.length}%;border-right:3px solid #fff;background:url(easy/t/${x}.webp) center/cover"></i>`).join('');else e.style.backgroundImage=o[0]==='y'?`url(easy/t/${S['b1.tile']}.webp)`:'url(easy/t/epic6604.webp)'}
    else if(o[4]==='b')e.style.backgroundImage=`url(easy/t/${o[5]}.webp)`;else{const t=tl(o[5]||(o[0]==='300×300'?'ht227':o[0]==='600×1200'?'ht208':'ht018'));scene(e,o[4],t,k==='kt.size'?'205':recG(t),k.endsWith('size')?o[0]:0)}});
   if(q.multi){okBtn('다음',(S.rooms||[]).length>0);say+=' 여러 곳을 눌러도 됩니다.'}
   A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(!b||$('say'))return;const v=b.dataset.v;if(q.multi){const s=new Set(S.rooms||[]);s.has(v)?s.delete(v):s.add(v);S.rooms=['en','kt','b1','vr'].filter(x=>s.has(x));b.classList.toggle('on',s.has(v));okBtn('다음',s.size>0);crumb();return}
