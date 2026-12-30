@@ -127,8 +127,8 @@ fits=(z,x)=>z==='기타'?!(x in SZP):z===x;
 // 고르는 칸 사진(화신세라믹 · 히트타일 시공사진). 여기에 없으면 그림으로 나온다
 const RM='easy/room/',CP={'en.tone':{iv:'en_iv',gr:'en_gr'},'en.feel.iv':{c:'en_iv_c',v:'en_iv_v'},'en.feel.gr':{c:'en_gr_c',v:'en_gr_v'},'kt.size':{'800×800':'kt800','600×600':'kt600','300×600':'kt36'},'b.tone':{iv:'b_iv',gr:'b_gr',dk:'b_dk'},'vr.tone':{iv:'vr_iv',gr:'vr_gr'}},
 cp=(k,v)=>{const m=CP[k==='en.feel'?k+'.'+(S['en.tone']||'iv'):k.replace(/^b\d/,'b')];return m&&m[v]?`url(${RM}${m[v]}.jpg)`:''},
-// 추천 타일의 실제 현관 사진 [사진, 사진 속 크기]
-LP={'en.ht018':[['en_iv_c','600×600'],['en_iv','600×600']],'en.ht257':[['en1200b','600×1200']],'en.ht250':[['en_iv_v','600×1200']]};
+// 추천 타일의 실제 시공 사진 [사진, 사진 속 크기]
+LP={'en.ht018':[['en_iv_c','600×600'],['en_iv','600×600']],'en.ht257':[['en1200b','600×1200']],'en.ht250':[['en_iv_v','600×1200']],'kt.ht063':[['gr_b'],['gr_a'],['gr_c']],'kt.ht206':[['gr_b'],['gr_a'],['gr_c']]};
 const GR=[['200','백색','#efede8'],['249','베이지','#d3c5ad'],['273','그레이','#b3b2ad'],['211','다크그레이','#6d6e6c'],['205','다크코코아','#5b4a3e']];
 const RN={en:'현관',kt:'주방',b1:'욕실',b2:'안방욕실',vr:'베란다'},TONE={iv:'아이보리 · 베이지',gr:'그레이',dk:'다크'},SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQgE_L-8dwsI0dR17jd3FMvZY7VdoL1WOYSkLlBwprxexHQ_A9hWl4k5V8Im2Ja7qVcmhkJ9l_JoV7a/pub?output=csv';
 let T={},TL=[],F={},PH=[],S={},step='',edit='',look=null,tm=0;
@@ -169,7 +169,7 @@ function crumb(){const R=['en','kt','b1','b2','vr'].filter(r=>r==='b2'?S.two==='
 function stage(t,r,g,sz){const e=$('st');e.innerHTML='';const ph=photos(t,r),b=r[0]==='b';
  const base=()=>{e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());if(b){const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(easy/t/${t[0]}.webp)`;e.prepend(d)}else{scene(e,r,t,g||recG(t),sz)}cap.textContent=`${t[1]} · 그림으로 본 모습`};
  const cap=document.createElement('div');cap.className='cap';e.append(cap);
- const shot=u=>{const im=new Image();im.onload=()=>{if(!cap.isConnected)return;e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(${u})`;e.prepend(d);const z=(LP[r+'.'+t[0]]||[]).find(x=>u===RM+x[0]+'.jpg');cap.textContent=`${t[1]} · 실제 시공 사진${z?` (${z[1]})`:''}`};im.src=u};base();
+ const shot=u=>{const im=new Image();im.onload=()=>{if(!cap.isConnected)return;e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(${u})`;e.prepend(d);const z=(LP[r+'.'+t[0]]||[]).find(x=>u===RM+x[0]+'.jpg');cap.textContent=`${t[1]} · 실제 시공 사진${z&&z[1]?` (${z[1]})`:''}`};im.src=u};base();
  if(ph.length){const w=document.createElement('div');w.className='thumbs';const all=[...ph.map(u=>[u,()=>shot(u)]),[b?`easy/t/${t[0]}.webp`:th(t),base]];w.innerHTML=all.map((a,i)=>`<button aria-label="${i<ph.length?'시공 사진 '+(i+1):'그림으로 본 모습'}" style="background-image:url(${a[0]})" class="${i?'':'on'}"></button>`).join('');[...w.children].forEach((x,i)=>x.onclick=()=>{[...w.children].forEach(y=>y.classList.toggle('on',y===x));all[i][1]()});e.append(w);shot(ph[0])}}
 const okBtn=(t,on=true)=>{$('ok').hidden=!t;$('ok').textContent=t||'';$('ok').disabled=!on};
 function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb();const[r,p]=k.split('.'),A=$('ask'),st=$('st');st.hidden=true;st.innerHTML='';$('bd').classList.remove('st');okBtn('');$('ok').onclick=null;look=null;let say='';
