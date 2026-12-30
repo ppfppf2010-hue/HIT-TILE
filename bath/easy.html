@@ -20,7 +20,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .sec{background:#fff;border:2px solid var(--line)}.sec:active{background:#ebe5da}
 /* 첫 화면 */
 #home .pic{position:absolute;inset:0;background:#cfc8bb center/cover no-repeat}
-#home .shade{position:absolute;inset:0;background:linear-gradient(rgba(16,22,24,0) 34%,rgba(16,22,24,.88) 76%)}
+#home .pic{animation:hs 21s infinite;opacity:0}#home .p1{opacity:1}#home .p2{animation-delay:7s}#home .p3{animation-delay:14s}
+@keyframes hs{0%{opacity:0;transform:scale(1)}6%{opacity:1}33%{opacity:1}40%{opacity:0;transform:scale(1.07)}100%{opacity:0;transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){#home .pic{animation:none}}
+#home .shade{position:absolute;inset:0;background:linear-gradient(rgba(16,22,24,0) 44%,rgba(16,22,24,.86) 80%)}
 #home .in{position:relative;margin-top:auto;padding:calc(var(--u)*6) max(22px,calc(var(--u)*6)) calc(var(--u)*7);color:#fff;display:flex;flex-direction:column;gap:calc(var(--u)*2.6 + 6px)}
 #home .h1{font-size:clamp(34px,calc(var(--u)*8.2),94px)}#home .sub{color:#fff}
 #home .big{background:#fff;color:var(--ptd);min-height:clamp(70px,calc(var(--u)*15),170px);font-size:clamp(25px,calc(var(--u)*5.4),60px)}
@@ -88,7 +91,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
-<section class="scr" id="home"><div class="pic" style="background-image:url(easy/home.webp)"></div><div class="shade"></div>
+<section class="scr" id="home"><div class="pic p3" style="background-image:url(easy/room/home3.jpg)"></div><div class="pic p2" style="background-image:url(easy/room/home2.jpg)"></div><div class="pic p1" style="background-image:url(easy/room/home1.jpg)"></div><div class="shade"></div>
  <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
  <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
 <section class="scr" id="q" hidden><div class="top"><ol id="crumb"></ol><button id="snd" hidden></button><button class="call" data-call>직원 호출</button></div>
@@ -121,6 +124,11 @@ const SHOW2F={basin:[],toilet:[],faucet:[]};
 const ROOM={en:'easy/room/en.jpg',kt:'easy/room/kt.jpg',b1:'easy/room/b1.jpg',vr:'easy/room/vr.jpg'},SZP={'600×600':'easy/room/en600.jpg','600×1200':'easy/room/en1200b.jpg','기타':'easy/room/enetc.jpg'}/* 현관 사진만 넣는다. 비어 있으면 현관 그림 */,
 // 「기타 사이즈」 = 600×600 · 600×1200이 아닌 것
 fits=(z,x)=>z==='기타'?!(x in SZP):z===x;
+// 고르는 칸 사진(화신세라믹 · 히트타일 시공사진). 여기에 없으면 그림으로 나온다
+const RM='easy/room/',CP={'en.tone':{iv:'en_iv',gr:'en_gr'},'en.feel.iv':{c:'en_iv_c',v:'en_iv_v'},'en.feel.gr':{c:'en_gr_c',v:'en_gr_v'},'kt.size':{'800×800':'kt800','600×600':'kt600','300×600':'kt36'},'b.tone':{iv:'b_iv',gr:'b_gr',dk:'b_dk'},'vr.tone':{iv:'vr_iv',gr:'vr_gr'}},
+cp=(k,v)=>{const m=CP[k==='en.feel'?k+'.'+(S['en.tone']||'iv'):k.replace(/^b\d/,'b')];return m&&m[v]?`url(${RM}${m[v]}.jpg)`:''},
+// 추천 타일의 실제 현관 사진 [사진, 사진 속 크기]
+LP={'en.ht018':[['en_iv_c','600×600'],['en_iv','600×600']],'en.ht257':[['en1200b','600×1200']],'en.ht250':[['en_iv_v','600×1200']]};
 const GR=[['200','백색','#efede8'],['249','베이지','#d3c5ad'],['273','그레이','#b3b2ad'],['211','다크그레이','#6d6e6c'],['205','다크코코아','#5b4a3e']];
 const RN={en:'현관',kt:'주방',b1:'욕실',b2:'안방욕실',vr:'베란다'},TONE={iv:'아이보리 · 베이지',gr:'그레이',dk:'다크'},SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQgE_L-8dwsI0dR17jd3FMvZY7VdoL1WOYSkLlBwprxexHQ_A9hWl4k5V8Im2Ja7qVcmhkJ9l_JoV7a/pub?output=csv';
 let T={},TL=[],F={},PH=[],S={},step='',edit='',look=null,tm=0;
@@ -140,7 +148,7 @@ function scene(el,r,t,g,sz){const d=document.createElement('div');d.className='s
 /* ===== 시공사진(hittile.store 시트) ===== */
 const nz=s=>s.replace(/[\s·_-]/g,'').toLowerCase();
 function csv(t){const R=[];let r=[],c='',q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===','){r.push(c);c=''}else if(h==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
-function photos(t,r){const n=nz(t[1]),want={en:'현관',kt:'주방',vr:'베란다'}[r]||'욕실',seen=new Set();return PH.filter(p=>{const m=nz(p[0]);return m.length>1&&(m===n||n===m+'화이트')&&p[3].trim()===want&&/^https:\/\/i\.ibb\.co\//.test(p[4])&&!seen.has(p[4])&&seen.add(p[4])}).slice(0,3).map(p=>p[4].trim())}
+function photos(t,r){const lp=LP[r+'.'+t[0]];if(lp)return lp.map(x=>RM+x[0]+'.jpg');const n=nz(t[1]),want={en:'현관',kt:'주방',vr:'베란다'}[r]||'욕실',seen=new Set();return PH.filter(p=>{const m=nz(p[0]);return m.length>1&&(m===n||n===m+'화이트')&&p[3].trim()===want&&/^https:\/\/i\.ibb\.co\//.test(p[4])&&!seen.has(p[4])&&seen.add(p[4])}).slice(0,3).map(p=>p[4].trim())}
 /* ===== 상담 순서 ===== */
 function flow(){const A=['rooms'],R=S.rooms||[];if(R.includes('b1'))A.push('two');
  for(const r of['en','kt','b1','b2','vr']){if(r==='b2'){if(S.two==='y'){A.push('b2.same');if(S['b2.same']==='y')continue}else continue}else if(!R.includes(r))continue;
@@ -151,9 +159,9 @@ const O={rooms:()=>({t:'오늘 상담 필요한 곳은 어디인가요?',s:'여�
  two:()=>({t:'욕실은 몇 곳을 하시나요?',o:[['n','한 곳이요','','네, 욕실 한 곳으로 진행하겠습니다'],['y','두 곳이요','공동욕실과 안방욕실','네, 공동욕실부터 하겠습니다']],txt:1}),
  'b2.same':()=>({t:'안방욕실도 똑같이 할까요?',s:'공동욕실과 같은 타일, 같은 제품으로 합니다',o:[['y','네, 똑같이요','','네, 안방욕실도 똑같이 하겠습니다'],['n','따로 고를래요','','네, 안방욕실은 따로 고르겠습니다']],txt:1}),
  'en.size':()=>({t:'현관 타일, 크기는 600각으로 하면 되나요?',s:'600각은 가로세로 60cm입니다',o:[['600×600','600×600','','네, 600각으로 하겠습니다','en'],['600×1200','600×1200','','네, 600×1200으로 하겠습니다','en'],['기타','기타 사이즈','','네, 다른 크기로 보여 드리겠습니다','en']],b:'추천'}),
- 'en.feel':()=>({t:'무늬는 어느 쪽이 좋으세요?',o:[['c','차분한 타일','무늬가 거의 없어요','네, 차분한 타일로 보여 드리겠습니다'],['v','무늬 있는 타일','돌결이 살아 있어요','네, 무늬 있는 타일로 보여 드리겠습니다']].map(o=>[...o,'en',REC.en[S['en.tone']||'iv'][o[0]][0]])}),
- 'kt.size':()=>({t:'주방 타일, 크기는 뭘로 할까요?',s:'요새는 800각을 많이 하세요. 상부장과 하부장 사이에 딱 들어가서 가로줄이 안 생깁니다.',o:[['800×800','800각','가로줄 없이 깔끔','네, 800각으로 하겠습니다'],['600×600','600각','가로줄이 한 줄','네, 600각으로 하겠습니다'],['300×600','300×600','가로줄이 두 줄','네, 300×600으로 하겠습니다']].map(o=>[...o,'kt','ht191']),b:'추천',stack:1})};
-const tone=(r,k)=>({t:`${rn(r)} 타일, 어떤 색이 좋으세요?`,o:k.map(x=>[x,x==='iv'&&r!=='b'?'아이보리 톤':x==='gr'?'그레이 톤':TONE[x],{iv:'따뜻하고 밝아요',gr:'차분하고 고급스러워요',dk:'조금 더 어두워요'}[x],`네, ${TONE[x]} 쪽으로 보여 드리겠습니다`,r[0]==='b'?'b':r,(r==='en'?REC.en[x].c:r==='vr'?REC.vr[x]:REC.b[x])[0]])});
+ 'en.feel':()=>({t:'무늬는 어느 쪽이 좋으세요?',o:[['c','차분한 타일','','네, 차분한 타일로 보여 드리겠습니다'],['v','무늬 있는 타일','','네, 무늬 있는 타일로 보여 드리겠습니다']].map(o=>[...o,'en',REC.en[S['en.tone']||'iv'][o[0]][0]])}),
+ 'kt.size':()=>({t:'주방 타일, 크기는 뭘로 할까요?',s:'요새는 800각을 많이 하세요. 상부장과 하부장 사이에 딱 들어가서 가로줄이 안 생깁니다.',o:[['800×800','800각','','네, 800각으로 하겠습니다'],['600×600','600각','','네, 600각으로 하겠습니다'],['300×600','300×600','','네, 300×600으로 하겠습니다']].map(o=>[...o,'kt','ht191']),b:'추천',stack:1})};
+const tone=(r,k)=>({t:`${rn(r)} 타일, 어떤 색이 좋으세요?`,o:k.map(x=>[x,x==='iv'&&r!=='b'?'아이보리 톤':x==='gr'?'그레이 톤':TONE[x],'',`네, ${TONE[x]} 쪽으로 보여 드리겠습니다`,r[0]==='b'?'b':r,(r==='en'?REC.en[x].c:r==='vr'?REC.vr[x]:REC.b[x])[0]])});
 /* ===== 화면 ===== */
 const show=id=>{for(const s of['home','q','done'])$(s).hidden=s!==id};
 function opt(k){const[r,p]=k.split('.');if(O[k])return O[k]();if(p==='tone')return tone(r,r[0]==='b'?['iv','gr','dk']:['iv','gr'])}
@@ -162,15 +170,15 @@ function stage(t,r,g,sz){const e=$('st');e.innerHTML='';const ph=g&&step.endsWit
  if(step.endsWith('.gr')){const d=document.createElement('div');d.className='ph';d.style.backgroundSize='auto 100%';d.style.backgroundRepeat='repeat';d.style.backgroundPosition='center';e.append(d);pat(t,g,sz).then(p=>{if(p){d.style.backgroundImage=`url(${p.u})`;d.style.backgroundSize=`auto ${p.a>=600?120:100}%`}});e.insertAdjacentHTML('beforeend',`<div class="cap">메지 ${gr(g)[1]}</div>`);return}
  const base=()=>{e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());if(b){const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(easy/t/${t[0]}.webp)`;e.prepend(d)}else{scene(e,r,t,g||recG(t),sz)}cap.textContent=`${t[1]} · 그림으로 본 모습`};
  const cap=document.createElement('div');cap.className='cap';e.append(cap);
- const shot=u=>{const im=new Image();im.onload=()=>{if(!cap.isConnected)return;e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(${u})`;e.prepend(d);cap.textContent=`${t[1]} · 실제 시공 사진`};im.src=u};base();
+ const shot=u=>{const im=new Image();im.onload=()=>{if(!cap.isConnected)return;e.querySelectorAll('.ph,.sc').forEach(x=>x.remove());const d=document.createElement('div');d.className='ph';d.style.backgroundImage=`url(${u})`;e.prepend(d);const z=(LP[r+'.'+t[0]]||[]).find(x=>u===RM+x[0]+'.jpg');cap.textContent=`${t[1]} · 실제 시공 사진${z?` (${z[1]})`:''}`};im.src=u};base();
  if(ph.length){const w=document.createElement('div');w.className='thumbs';const all=[...ph.map(u=>[u,()=>shot(u)]),[b?`easy/t/${t[0]}.webp`:th(t),base]];w.innerHTML=all.map((a,i)=>`<button aria-label="${i<ph.length?'시공 사진 '+(i+1):'그림으로 본 모습'}" style="background-image:url(${a[0]})" class="${i?'':'on'}"></button>`).join('');[...w.children].forEach((x,i)=>x.onclick=()=>{[...w.children].forEach(y=>y.classList.toggle('on',y===x));all[i][1]()});e.append(w);shot(ph[0])}}
 const okBtn=(t,on=true)=>{$('ok').hidden=!t;$('ok').textContent=t||'';$('ok').disabled=!on};
 function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb();const[r,p]=k.split('.'),A=$('ask'),st=$('st');st.hidden=true;st.innerHTML='';$('bd').classList.remove('st');st.classList.toggle('lg',p==='gr');okBtn('');$('ok').onclick=null;look=null;let say='';
  const q=opt(k);
  if(q){say=q.t;const n=q.o.length,cls=q.multi?'four':'stack';
   A.innerHTML=`<div><h1 class="h1">${esc(q.t)}</h1>${q.s?`<p class="sub">${esc(q.s)}</p>`:''}</div><div class="cards ${cls}" style="--n:${n}">${q.o.map((o,i)=>`<button class="cd${q.multi?(S.rooms||[]).includes(o[0])?' on':'':S[k]===o[0]?' on':''}" data-v="${o[0]}">${q.b&&!i?`<span class="badge">${q.b}</span>`:''}<i class="im" data-i="${i}" style="font-style:normal"></i><b>${esc(o[1])}</b><span>${esc(o[2]||'')}</span></button>`).join('')}</div>`;
-  A.querySelectorAll('.im').forEach((e,i)=>{const o=q.o[i];if(q.multi){if(ROOM[o[0]]){e.style.backgroundImage=`url(${ROOM[o[0]]})`;e.style.backgroundPosition='center 70%'}else{const m=tl('ht227');scene(e,o[0],m,recG(m))}}else if(q.txt){if(k==='two')e.innerHTML=(o[0]==='n'?['epic6601']:['epic6601','epic6604']).map((x,j,a)=>`<i style="position:absolute;top:0;bottom:0;left:${j*100/a.length}%;width:${100/a.length}%;border-right:3px solid #fff;background:url(easy/t/${x}.webp) center/cover"></i>`).join('');else e.style.backgroundImage=o[0]==='y'?`url(easy/t/${S['b1.tile']}.webp)`:'url(easy/t/epic6604.webp)'}
-   else if(k==='en.size'&&SZP[o[0]])e.style.backgroundImage=`url(${SZP[o[0]]})`;else if(o[4]==='b')e.style.backgroundImage=`url(easy/t/${o[5]}.webp)`;else{const t=tl(o[5]||(o[0]==='600×1200'?'ht208':'ht227'));scene(e,o[4],t,k==='kt.size'?'205':recG(t),k.endsWith('size')?(o[0]==='기타'?'300×300':o[0]):0)}});
+  A.querySelectorAll('.im').forEach((e,i)=>{const o=q.o[i];if(q.multi){if(ROOM[o[0]]){e.style.backgroundImage=`url(${ROOM[o[0]]})`;e.style.backgroundPosition='center 70%'}else{const m=tl('ht227');scene(e,o[0],m,recG(m))}}else if(q.txt){if(k==='two')e.innerHTML=(o[0]==='n'?['b_iv']:['b_iv','b_dk']).map((x,j,a)=>`<i style="position:absolute;top:0;bottom:0;left:${j*100/a.length}%;width:${100/a.length}%;border-right:3px solid #fff;background:url(${RM}${x}.jpg) center/cover"></i>`).join('');else e.style.backgroundImage=o[0]==='y'?`url(easy/t/${S['b1.tile']}.webp)`:`url(${RM}b_dk.jpg)`}
+   else if(cp(k,o[0]))e.style.backgroundImage=cp(k,o[0]);else if(k==='en.size'&&SZP[o[0]])e.style.backgroundImage=`url(${SZP[o[0]]})`;else if(o[4]==='b')e.style.backgroundImage=`url(easy/t/${o[5]}.webp)`;else{const t=tl(o[5]||(o[0]==='600×1200'?'ht208':'ht227'));scene(e,o[4],t,k==='kt.size'?'205':recG(t),k.endsWith('size')?(o[0]==='기타'?'300×300':o[0]):0)}});
   if(q.multi){okBtn('다음',(S.rooms||[]).length>0);say+=' 여러 곳을 눌러도 됩니다.'}
   A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(!b||$('say'))return;const v=b.dataset.v;if(q.multi){const s=new Set(S.rooms||[]);s.has(v)?s.delete(v):s.add(v);S.rooms=['en','kt','b1','vr'].filter(x=>s.has(x));b.classList.toggle('on',s.has(v));okBtn('다음',s.size>0);crumb();return}
    if(S[k]!==v&&p!=='same'&&p){for(const x of p==='size'?['tone','feel','tile','gr']:p==='tone'?['feel','tile','gr']:['tile','gr'])delete S[r+'.'+x]}S[k]=v;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c===b));reply(q.o.find(o=>o[0]===v)[3])}}
