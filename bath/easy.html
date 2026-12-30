@@ -118,7 +118,7 @@ const REC={
 // 2층에 전시된 도기만 「더 보기」에 나온다(비어 있으면 추천만 나오고 나머지는 직원 호출)
 const SHOW2F={basin:[],toilet:[],faucet:[]};
 // 첫 화면 공간 사진(실제 시공: 현관 노바 화이트 · 주방 MUS · 욕실 에픽 6602). 사진이 없으면 그림으로 나온다
-const ROOM={en:'easy/room/en.jpg',kt:'easy/room/kt.jpg',b1:'easy/room/b1.jpg',vr:'easy/room/vr.jpg'},SZP={'600×600':'easy/room/en600.jpg','600×1200':'easy/room/en1200.jpg','기타':'easy/room/enetc.jpg'}/* 현관 사진만 넣는다. 비어 있으면 현관 그림 */,
+const ROOM={en:'easy/room/en.jpg',kt:'easy/room/kt.jpg',b1:'easy/room/b1.jpg',vr:'easy/room/vr.jpg'},SZP={'600×600':'easy/room/en600.jpg','600×1200':'easy/room/en1200b.jpg','기타':'easy/room/enetc.jpg'}/* 현관 사진만 넣는다. 비어 있으면 현관 그림 */,
 // 「기타 사이즈」 = 600×600 · 600×1200이 아닌 것
 fits=(z,x)=>z==='기타'?!(x in SZP):z===x;
 const GR=[['200','백색','#efede8'],['249','베이지','#d3c5ad'],['273','그레이','#b3b2ad'],['211','다크그레이','#6d6e6c'],['205','다크코코아','#5b4a3e']];
