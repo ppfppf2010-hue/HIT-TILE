@@ -113,7 +113,7 @@ const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search),es
 if(KIOSK)$('pro').hidden=true;
 /* ===== 추천 목록 — 바꿀 때 여기만 고친다 ===== */
 const REC={
- en:{iv:{c:['ht018','va6'],v:['ht257','ht250']},gr:{c:['ht276','ht266'],v:['ht248','ht094']}},
+ en:{iv:{c:['ht018','va6'],v:['ht257','ht250']},gr:{c:['ht248','ht094'],v:['ht248','ht094']}},
  kt:{'800×800':['ht061','ht063','sicoiv'],'600×600':['ht267','ht138','ht018'],'300×600':['hhw36_073','hhw36_223','hhw36_063']},
  b:{iv:['epic6601','aurorabe'],gr:['epic6604','ht248'],dk:['ht139','ht287']},
  vr:{iv:['glam3','ht227'],gr:['sendre3','ht124']},
@@ -152,13 +152,13 @@ function photos(t,r){const lp=LP[r+'.'+t[0]];if(lp)return lp.map(x=>RM+x[0]+'.jp
 /* ===== 상담 순서 ===== */
 function flow(){const A=['rooms'],R=S.rooms||[];if(R.includes('b1'))A.push('two');
  for(const r of['en','kt','b1','b2','vr']){if(r==='b2'){if(S.two==='y'){A.push('b2.same');if(S['b2.same']==='y')continue}else continue}else if(!R.includes(r))continue;
-  if(r==='en')A.push('en.size','en.tone',...(S['en.size']==='600×600'||!S['en.size']?['en.feel']:[]),'en.tile');if(r==='kt')A.push('kt.size','kt.tile');if(r==='vr')A.push('vr.tone','vr.tile');
+  if(r==='en')A.push('en.size','en.tone',...((S['en.size']==='600×600'||!S['en.size'])&&S['en.tone']!=='gr'?['en.feel']:[]),'en.tile');if(r==='kt')A.push('kt.size','kt.tile');if(r==='vr')A.push('vr.tone','vr.tile');
   if(r[0]==='b')A.push(...['tone','tile','basin','toilet','tap','cab','drain'].map(x=>r+'.'+x))}return A}
-const recs=r=>{const s=S[r+'.size'],t=S[r+'.tone'];if(r==='en'){if(s==='600×1200'&&t==='iv')return['ht208','ht206','ht207'];if(s!=='600×600')return TL.filter(x=>x[3]===(s==='기타'?'300×300':s)&&x[6]===t).slice(0,3).map(x=>x[0]);return REC.en[t][S['en.feel']]||[]}if(r==='kt')return REC.kt[s];if(r==='vr')return REC.vr[t];return REC.b[t]};
+const recs=r=>{const s=S[r+'.size'],t=S[r+'.tone'];if(r==='en'){if(s==='600×1200')return t==='gr'?['ht168','ht122']:['ht208','ht206','ht207'];if(s!=='600×600')return TL.filter(x=>x[3]===(s==='기타'?'300×300':s)&&x[6]===t).slice(0,3).map(x=>x[0]);return REC.en[t][t==='gr'?'c':S['en.feel']]||[]}if(r==='kt')return REC.kt[s];if(r==='vr')return REC.vr[t];return REC.b[t]};
 const O={rooms:()=>({t:'오늘 상담 필요한 곳은 어디인가요?',s:'여러 곳을 눌러도 됩니다',multi:1,o:[['en','현관','바닥 타일'],['kt','주방','벽 타일'],['b1','욕실','타일 · 도기 · 욕실장'],['vr','베란다','바닥 타일']]}),
  two:()=>({t:'욕실은 몇 곳을 하시나요?',o:[['n','한 곳이요','','네, 욕실 한 곳으로 진행하겠습니다'],['y','두 곳이요','공동욕실과 안방욕실','네, 공동욕실부터 하겠습니다']],txt:1}),
  'b2.same':()=>({t:'안방욕실도 똑같이 할까요?',s:'공동욕실과 같은 타일, 같은 제품으로 합니다',o:[['y','네, 똑같이요','','네, 안방욕실도 똑같이 하겠습니다'],['n','따로 고를래요','','네, 안방욕실은 따로 고르겠습니다']],txt:1}),
- 'en.size':()=>({t:'현관 타일, 크기는 600각으로 하면 되나요?',s:'600각은 가로세로 60cm입니다',o:[['600×600','600×600','','네, 600각으로 하겠습니다','en'],['600×1200','600×1200','','네, 600×1200으로 하겠습니다','en'],['기타','기타 사이즈','','네, 다른 크기로 보여 드리겠습니다','en']],b:'추천'}),
+ 'en.size':()=>({t:'현관 타일, 크기는 600각으로 하면 되나요?',s:'600각은 가로세로 60cm입니다',o:[['600×600','600×600','','네, 600각으로 하겠습니다','en'],['600×1200','600×1200','','네, 600×1200으로 하겠습니다','en'],['기타','기타 사이즈','누르시면 직원이 와서 안내해 드립니다','네, 다른 크기로 보여 드리겠습니다','en']],b:'추천'}),
  'en.feel':()=>({t:'무늬는 어느 쪽이 좋으세요?',o:[['c','차분한 타일','','네, 차분한 타일로 보여 드리겠습니다'],['v','무늬 있는 타일','','네, 무늬 있는 타일로 보여 드리겠습니다']].map(o=>[...o,'en',REC.en[S['en.tone']||'iv'][o[0]][0]])}),
  'kt.size':()=>({t:'주방 타일, 크기는 뭘로 할까요?',s:'요새는 800각을 많이 하세요. 상부장과 하부장 사이에 딱 들어가서 가로줄이 안 생깁니다.',o:[['800×800','800각','','네, 800각으로 하겠습니다'],['600×600','600각','','네, 600각으로 하겠습니다'],['300×600','300×600','','네, 300×600으로 하겠습니다']].map(o=>[...o,'kt','ht191']),b:'추천',stack:1})};
 const tone=(r,k)=>({t:`${rn(r)} 타일, 어떤 색이 좋으세요?`,o:k.map(x=>[x,x==='iv'&&r!=='b'?'아이보리 톤':x==='gr'?'그레이 톤':TONE[x],'',`네, ${TONE[x]} 쪽으로 보여 드리겠습니다`,r[0]==='b'?'b':r,(r==='en'?REC.en[x].c:r==='vr'?REC.vr[x]:REC.b[x])[0]])});
@@ -180,6 +180,7 @@ function go(k,quiet){clearTimeout(tm);$('say')?.remove();step=k;show('q');crumb(
    else if(cp(k,o[0]))e.style.backgroundImage=cp(k,o[0]);else if(k==='en.size'&&SZP[o[0]])e.style.backgroundImage=`url(${SZP[o[0]]})`;else if(o[4]==='b')e.style.backgroundImage=`url(easy/t/${o[5]}.webp)`;else{const t=tl(o[5]||(o[0]==='600×1200'?'ht208':'ht227'));scene(e,o[4],t,k==='kt.size'?'205':recG(t),k.endsWith('size')?(o[0]==='기타'?'300×300':o[0]):0)}});
   if(q.multi){okBtn('다음',(S.rooms||[]).length>0);say+=' 여러 곳을 눌러도 됩니다.'}
   A.querySelector('.cards').onclick=e=>{const b=e.target.closest('.cd');if(!b||$('say'))return;const v=b.dataset.v;if(q.multi){const s=new Set(S.rooms||[]);s.has(v)?s.delete(v):s.add(v);S.rooms=['en','kt','b1','vr'].filter(x=>s.has(x));b.classList.toggle('on',s.has(v));okBtn('다음',s.size>0);crumb();return}
+   if(k==='en.size'&&v==='기타'){call('크기의 현관 타일');return}/* 다른 크기는 추천 없이 직원이 안내 */
    if(S[k]!==v&&p!=='same'&&p){for(const x of p==='size'?['tone','feel','tile']:p==='tone'?['feel','tile']:['tile'])delete S[r+'.'+x]}S[k]=v;A.querySelectorAll('.cd').forEach(c=>c.classList.toggle('on',c===b));reply(q.o.find(o=>o[0]===v)[3])}}
  else if(p==='tile')say=tilePage(r);
  else say=goods(r,p);
