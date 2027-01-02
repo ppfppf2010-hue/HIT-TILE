@@ -46,6 +46,9 @@ button.b{min-height:32px;padding:4px 11px;border:1px solid transparent}button.b:
 .res{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:7px;min-height:64px}
 .res i{width:48px;height:48px;border-radius:6px;background:#e5e7eb center/cover;flex:none}
 .res div{flex:1;min-width:0}.res small{display:block;color:var(--mut);font-size:13px}
+.ph{width:52px;height:52px;flex:none;border:1px solid #cfd4db;border-radius:8px;background:#f7f8f9 center/cover no-repeat;font-size:12px;color:var(--mut);padding:0;line-height:1.2}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pr .ph{width:100%;height:130px;background-size:contain;background-color:#fff;font-size:14px}
+.pg{display:block;width:100%;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:#fff}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 17px;border-radius:9px;z-index:20;max-width:90vw;font-size:15px}
 .ac{position:relative}.acl{position:absolute;z-index:4;left:0;right:0;background:#fff;border:1px solid #cfd4db;border-radius:8px;max-height:230px;overflow:auto;box-shadow:0 6px 18px #0002}
@@ -61,6 +64,7 @@ button.b{min-height:32px;padding:4px 11px;border:1px solid transparent}button.b:
 <label>연락처<input id="contact" inputmode="tel" autocomplete="off"></label>
 <label>배송일<input id="date" type="date"></label></div></section>
 <section><h2>시공 위치와 타일</h2><p class="hint" id="stMsg">재고표를 불러오는 중입니다</p><div class="chips" id="zoneChips"></div><div id="zones"></div></section>
+<section><h2>비슷한 제품으로 제안</h2><p class="hint">업체가 고른 제품과 우리가 대신 제안할 제품을 짝지으면 제안서에 나란히 들어갑니다. PC에서는 제품 사진을 캡처하고 붙여넣기 하면 빈칸부터 채워집니다.</p><div id="pairs"></div><button class="sm" id="addPr" style="margin-top:8px">+ 제품 한 쌍 추가</button></section>
 <section><label>메모 (업체에 보내는 글에도 들어갑니다)<textarea id="note" rows="3"></textarea></label></section>
 </main>
 <div class="bar"><button class="big" id="save">상담 목록에 저장</button><button class="big pri" id="send">정리해서 보내기</button></div>
@@ -68,9 +72,11 @@ button.b{min-height:32px;padding:4px 11px;border:1px solid transparent}button.b:
 <div class="sheet" id="picker" hidden><div class="sh"><div class="ir"><h3 id="pkT">타일 찾기</h3><button class="x" data-close aria-label="닫기">×</button></div><input id="pkQ" placeholder="이름 일부만 쓰세요 (예: 글램)" autocomplete="off"><div class="chips" style="margin-top:8px"><button class="chip" id="pkOnly">가창에 있는 것만</button></div></div><div class="sb" id="pkR"></div></div>
 
 <div class="sheet" id="out" hidden><div class="sh"><div class="ir"><h3>보내기</h3><button class="x" data-close aria-label="닫기">×</button></div></div><div class="sb">
-<div class="tabs"><button class="chip on" data-tab="c">업체에 보낼 글</button><button class="chip" data-tab="v">매입처 재고 문의</button></div>
+<div class="tabs"><button class="chip on" data-tab="c">업체에 보낼 글</button><button class="chip" data-tab="p">사진 제안서</button><button class="chip" data-tab="v">매입처 재고 문의</button></div>
 <div id="tabC"><p class="hint">카톡에 그대로 붙여 넣으면 됩니다. 여기서 고쳐도 됩니다.</p><textarea id="msg" rows="20" aria-label="업체에 보낼 글"></textarea><div style="display:grid;gap:8px;margin-top:10px"><button class="big pri" id="share">카톡으로 보내기</button><button class="big" id="copy">글 복사</button><button class="big" id="photo">사진으로 정리한 화면 링크 복사</button></div></div>
+<div id="tabP" hidden><div style="display:grid;gap:8px;margin-bottom:12px"><button class="big pri" id="pShare">카톡으로 보내기</button><button class="big" id="pSave">PDF로 저장</button></div><div id="pgs"></div></div>
 <div id="tabV" hidden></div></div></div>
+<input type="file" id="file" accept="image/*" hidden>
 <div id="toast" role="status" hidden></div>
 <script src="../appkey.js"></script>
 <script>
@@ -82,8 +88,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const Z=[['en','현관',[['entrance','바닥']]],['kt','주방',[['kitchen','벽']]],['vr','베란다',[['veranda','바닥']]],
 ['b1','공동욕실',[['commonWall','벽'],['commonFloor','바닥']]],['b2','안방욕실',[['masterWall','벽'],['masterFloor','바닥']]],
 ['fl','거실 바닥',[['floor','바닥']]],['aw','아트월',[['artwall','벽']]]];
-let D=blank(),ITEMS=[],STOCK=null,IMG={},CO=[],target=null,only=false,sentId='';
-function blank(){return{company:'',site:'',contact:'',date:'',note:'',z:{},cu:[]}}
+const TID={};let D=blank(),ITEMS=[],STOCK=null,IMG={},CO=[],target=null,only=false,sentId='';
+function blank(){return{company:'',site:'',contact:'',date:'',note:'',z:{},cu:[],pr:[]}}
 const n0=s=>String(s??'').toLowerCase().replace(/[×x*]/g,'x').replace(/[\s·_\-()]/g,'');
 const nm=s=>n0(s).replace(/^(hh|hs|hv|ct|wt)(?=[가-힣])/,'').replace(/\d{2,4}x\d{2,4}(x\d+)?/g,''),sp=s=>(n0(s).match(/\d{2,4}x\d{2,4}/)||[''])[0];
 const specOf=i=>{const m=sp(i.spec)||sp(i.name);return m?m.replace('x','×'):''};
@@ -96,26 +102,38 @@ function stBadge(i){const L=stockOf(i);if(!L)return'';const h=sumQ(L);return h?`
 const ST=[['','매입처 재고 확인 전'],['ok','매입처 재고 있음'],['no','재고 없음']];
 const covered=i=>{const L=stockOf(i);return!!L&&sumQ(L)>0};
 /* ---- 그리기 ---- */
-function row(i,k,lb){const e=!i||!i.name;return`<div class="it" data-k="${k}"><div class="ir"><button class="pick${e?' empty':''}" data-a="pick">${e?esc(lb)+' 타일 고르기':`${lb?esc(lb)+' · ':''}${esc(clean(i.name))}<small>${esc([specOf(i),i.vendor].filter(Boolean).join(' · ')||'직접 쓴 이름')}</small>`}</button>${e?'':'<button class="x" data-a="del" aria-label="타일 지우기">×</button>'}</div>${e?'':`<div class="bd">${stBadge(i)}${covered(i)?'':`<button class="b ${i.st||''}" data-a="st">${ST.find(s=>s[0]===(i.st||''))[1]}</button>`}</div>`}</div>`}
+const imgOf=i=>i&&(i.img||IMG[nm(i.name)+sp(i.spec||i.name)]||IMG[nm(i.name)])||'',bg=u=>u?` style="background-image:url('${esc(u)}')"`:'';
+function row(i,k,lb){const e=!i||!i.name;return`<div class="it" data-k="${k}"><div class="ir">${e?'':`<button class="ph" data-a="ph" aria-label="타일 사진 넣기"${bg(imgOf(i))}>${imgOf(i)?'':'사진<br>넣기'}</button>`}<button class="pick${e?' empty':''}" data-a="pick">${e?esc(lb)+' 타일 고르기':`${lb?esc(lb)+' · ':''}${esc(clean(i.name))}<small>${esc([specOf(i),i.vendor].filter(Boolean).join(' · ')||'직접 쓴 이름')}</small>`}</button>${e?'':'<button class="x" data-a="del" aria-label="타일 지우기">×</button>'}</div>${e?'':`<div class="bd">${stBadge(i)}${covered(i)?'':`<button class="b ${i.st||''}" data-a="st">${ST.find(s=>s[0]===(i.st||''))[1]}</button>`}</div>`}</div>`}
 const memo=v=>`<label style="margin-top:6px">메모<input data-memo value="${esc(v)}" placeholder="있을 때만 (유가, 젠다이, 메지 색)" autocomplete="off"></label>`;
 function draw(){
  $('zoneChips').innerHTML=Z.map(z=>`<button class="chip${D.z[z[0]]?' on':''}" data-z="${z[0]}">${z[1]}</button>`).join('')+'<button class="chip" id="addCu">+ 다른 위치</button>';
  $('zones').innerHTML=Z.filter(z=>D.z[z[0]]).map(z=>{const o=D.z[z[0]];return`<div class="zone" data-z="${z[0]}"><div class="zh"><h3>${z[1]}</h3></div>${z[2].map(t=>row(o.t[t[0]],t[0],z[2].length>1?t[1]:'')).join('')}${memo(o.memo)}</div>`}).join('')
- +D.cu.map((c,k)=>`<div class="zone" data-c="${k}"><div class="zh"><input data-label value="${esc(c.label)}" placeholder="위치 (예: 욕실 포인트 벽)" aria-label="시공 위치" autocomplete="off"><button class="x" data-cdel aria-label="위치 지우기">×</button></div>${row(c.t,'t','')}${memo(c.memo)}</div>`).join('');keep()}
+ +D.cu.map((c,k)=>`<div class="zone" data-c="${k}"><div class="zh"><input data-label value="${esc(c.label)}" placeholder="위치 (예: 욕실 포인트 벽)" aria-label="시공 위치" autocomplete="off"><button class="x" data-cdel aria-label="위치 지우기">×</button></div>${row(c.t,'t','')}${memo(c.memo)}</div>`).join('');
+ const half=(o,k,n)=>`<div><button class="ph" data-side="${k}"${bg(o.img)} aria-label="${n} 사진 넣기">${o.img?'':'사진 넣기'}</button><label style="margin-top:6px">${n}<input data-pn="${k}" value="${esc(o.name)}" placeholder="${k==='a'?'예: 코인 31N 옷걸이':'예: 폴리아 6010 옷걸이'}" autocomplete="off"></label></div>`;
+ $('pairs').innerHTML=D.pr.map((p,k)=>`<div class="zone" data-p="${k}"><div class="zh"><h3>${k+1}번</h3><button class="x" data-pdel aria-label="한 쌍 지우기">×</button></div><div class="pr">${half(p.a,'a','고르신 제품')}${half(p.b,'b','우리가 제안할 제품')}</div></div>`).join('');keep()}
 /* ---- 누르기 ---- */
 const zoneOf=el=>{const z=el.closest('.zone');return z.dataset.z?D.z[z.dataset.z]:D.cu[z.dataset.c]};
 const holder=el=>{const k=el.closest('.it').dataset.k,o=zoneOf(el);return el.closest('.zone').dataset.z?{o:o.t,k}:{o,k}};
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.hasAttribute('data-close')){t.closest('.sheet').hidden=true;return}
  if(t.id==='addCu'){D.cu.push({label:'',t:null,memo:''});draw();const L=document.querySelectorAll('[data-label]');L[L.length-1].focus();return}
+ if(t.id==='addPr'){D.pr.push({a:{name:'',img:''},b:{name:'',img:''}});draw();return}
+ if(t.hasAttribute('data-pdel')){const k=+t.closest('.zone').dataset.p,p=D.pr[k];if((p.a.name||p.a.img||p.b.name||p.b.img)&&!armed(t,'한 번 더 누르면 지웁니다'))return;D.pr.splice(k,1);draw();return}
+ if(t.dataset.side){photoTo=D.pr[t.closest('.zone').dataset.p][t.dataset.side];$('file').click();return}
  if(t.hasAttribute('data-cdel')){const k=+t.closest('.zone').dataset.c,c=D.cu[k];if((c.label||c.t)&&!armed(t,'한 번 더 누르면 지웁니다'))return;D.cu.splice(k,1);draw();return}
  if(t.dataset.z&&t.parentNode.id==='zoneChips'){const k=t.dataset.z;if(D.z[k]){const u=D.z[k].memo||Object.values(D.z[k].t).some(i=>i&&i.name);if(u&&!armed(t,'한 번 더 누르면 지웁니다'))return;delete D.z[k]}else D.z[k]={t:{},memo:''};draw();return}
- const a=t.dataset.a;if(a){const h=holder(t),i=h.o[h.k];if(a==='pick'){openPick(h);return}
+ const a=t.dataset.a;if(a){const h=holder(t),i=h.o[h.k];if(a==='pick'){openPick(h);return}if(a==='ph'){photoTo=i;$('file').click();return}
   if(a==='del')h.o[h.k]=null;else if(a==='st')i.st=ST[(ST.findIndex(s=>s[0]===(i.st||''))+1)%3][0];draw()}
- if(t.dataset.tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b===t));$('tabC').hidden=t.dataset.tab!=='c';$('tabV').hidden=t.dataset.tab!=='v'}
+ if(t.dataset.tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b===t));$('tabC').hidden=t.dataset.tab!=='c';$('tabP').hidden=t.dataset.tab!=='p';if(t.dataset.tab==='p')proposal();$('tabV').hidden=t.dataset.tab!=='v'}
  if(t.dataset.cv!==undefined)copy($('tv'+t.dataset.cv).value)});
-document.addEventListener('input',e=>{const t=e.target;if(t.hasAttribute('data-memo')){zoneOf(t).memo=t.value;keep()}else if(t.hasAttribute('data-label')){zoneOf(t).label=t.value;keep()}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pn){D.pr[t.closest('.zone').dataset.p][t.dataset.pn].name=t.value;keep()}else if(t.hasAttribute('data-memo')){zoneOf(t).memo=t.value;keep()}else if(t.hasAttribute('data-label')){zoneOf(t).label=t.value;keep()}
  else if(['company','site','contact','date','note'].includes(t.id)){D[t.id]=t.value;keep();if(t.id==='company')coList()}else if(t.id==='pkQ')results()});
+/* ---- 사진 : 폰 안에서 줄여서 이 화면에만 둔다 ---- */
+let photoTo=null;
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),m=new Image;m.onload=()=>{const q=Math.min(1,900/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*q);c.height=Math.round(m.height*q);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};m.onerror=no;m.src=u});
+async function putPhoto(f,o){try{o.img=await shrink(f);draw()}catch(e){toast('이 사진은 열 수 없습니다')}}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&photoTo)putPhoto(f,photoTo)};
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData||{}).files||[]].find(f=>f.type.startsWith('image/'));if(!f||!$('out').hidden||!$('picker').hidden)return;e.preventDefault();let o=D.pr.flatMap(p=>[p.a,p.b]).find(o=>!o.img);if(!o){D.pr.push({a:{name:'',img:''},b:{name:'',img:''}});o=D.pr[D.pr.length-1].a}putPhoto(f,o)});
 let arm=null;function armed(b,m){if(arm===b)return arm=null,true;arm=b;toast(m);setTimeout(()=>{if(arm===b)arm=null},2500);return false}
 function coList(){const q=n0(D.company),L=q?CO.filter(c=>n0(c.name).includes(q)&&c.name!==D.company).slice(0,8):[];$('coList').hidden=!L.length;$('coList').innerHTML=L.map((c,i)=>`<button type="button" data-co="${i}">${esc(c.name)}</button>`).join('');[...$('coList').children].forEach((b,i)=>b.onclick=ev=>{ev.preventDefault();D.company=$('company').value=L[i].name;if(L[i].phone&&!D.contact)D.contact=$('contact').value=L[i].phone;$('coList').hidden=true;keep()})}
 $('company').onblur=()=>setTimeout(()=>$('coList').hidden=true,200);
@@ -135,36 +153,68 @@ const label=i=>[clean(i.name),specOf(i)].filter(Boolean).join(' ');
 // 모든 줄: [위치, 부위, 타일, 체크리스트 열쇠]
 const all=()=>Z.flatMap(z=>D.z[z[0]]?z[2].map(t=>[z[1],z[2].length>1?t[1]:'',D.z[z[0]].t[t[0]],t[0]]):[]).concat(D.cu.filter(c=>c.label||c.t).map(c=>[c.label||'다른 위치','',c.t,'']));
 const tiles=()=>all().filter(x=>x[2]&&x[2].name);
+const pairs=()=>D.pr.filter(p=>p.a.name||p.a.img||p.b.name||p.b.img);
+const pairLine=p=>`- ${p.a.name||'고르신 제품'} → ${p.b.name||(p.b.img?'사진의 제품':'찾는 중')}`;
 function msg(){const A=[`[히트타일] ${D.company?D.company+'님, ':''}상담하신 내용을 정리했습니다.`,''];if(D.site)A.push('현장: '+D.site);if(D.date)A.push('배송: '+day(D.date));
  const one=(n,L,m)=>{A.push('',`■ ${n}`);for(const[b,i]of L)A.push(`- ${b?b+': ':''}${i&&i.name?label(i)+(i.st==='no'?' (재고 없음, 다른 타일로 바꿔야 합니다)':''):'아직 안 정함'}`);if(m&&m.trim())A.push('- '+m.trim())};
  for(const z of Z){const o=D.z[z[0]];if(o)one(z[1],z[2].map(t=>[z[2].length>1?t[1]:'',o.t[t[0]]]),o.memo)}for(const c of D.cu)if(c.label||c.t)one(c.label||'다른 위치',[['',c.t]],c.memo);
+ if(pairs().length)A.push('','■ 비슷한 제품으로 제안',...pairs().map(pairLine));
  if(D.note.trim())A.push('','■ 메모',D.note.trim());if(tiles().some(x=>!covered(x[2])&&!x[2].st))A.push('','재고는 확인하고 다시 말씀드리겠습니다.');A.push('','바꾸실 것이 있으면 편하게 말씀해 주세요.');return A.join('\n')}
 function vendors(){const V={};for(const[,,i]of tiles())if(!covered(i)&&!i.st)(V[i.vendor||'']=V[i.vendor||'']||new Set).add(label(i));return V}
 function openOut(){$('msg').value=msg();const V=vendors(),K=Object.keys(V);$('tabV').innerHTML=K.length?'<p class="hint">재고를 아직 확인하지 않은 타일만 매입처별로 나눴습니다. 업체와 현장 이름은 넣지 않습니다.</p>'+K.map((k,i)=>`<section><h2>${esc(k||'매입처를 모르는 것')}</h2><textarea id="tv${i}" rows="${V[k].size+3}" aria-label="재고 문의 글">${esc('안녕하세요, 히트타일입니다.\n재고 확인 부탁드립니다.\n'+[...V[k]].map(n=>'- '+n).join('\n'))}</textarea><button class="big" data-cv="${i}" style="margin-top:8px">글 복사</button></section>`).join(''):'<p class="hint">매입처에 물어볼 것이 없습니다.</p>';document.querySelector('[data-tab=c]').click();$('out').hidden=false}
-$('send').onclick=()=>{if(!tiles().length){toast('고른 타일이 아직 없습니다');return}openOut()};
+$('send').onclick=()=>{if(!tiles().length&&!pairs().length){toast('고른 것이 아직 없습니다');return}openOut()};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('복사했습니다. 카톡에 붙여 넣으세요.')}catch(e){prompt('길게 눌러 복사해 주세요',t)}}
 $('copy').onclick=()=>copy($('msg').value);$('share').onclick=async()=>{if(navigator.share){try{await navigator.share({text:$('msg').value})}catch(e){if(e.name!=='AbortError')copy($('msg').value)}}else copy($('msg').value)};
 const enc=o=>{let b='';new TextEncoder().encode(JSON.stringify(o)).forEach(c=>b+=String.fromCharCode(c));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const today=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
 $('photo').onclick=()=>copy(new URL('../report/',location.href).href+'#d='+enc({v:1,co:D.company,site:D.site,date:today(),dl:D.date,t:tiles().map(([g,p,i])=>({g,p,n:clean(i.name),s:specOf(i),img:IMG[nm(i.name)+sp(i.spec||i.name)]||IMG[nm(i.name)]||undefined})),f:[]}));
+/* ---- 사진 제안서 : 가로 A4 그림으로 그려 PDF 한 개로 ---- */
+// 추천 타일의 실제 시공사진(bath/easy/room) — 열쇠 = 공간.타일
+const ROOM={'en.ht018':'en_iv_c','en.ht257':'en1200b','en.ht208':'en1200b','en.ht250':'en_iv_v','b.ht043':'so_c','b.ht_stonechat':'sc_w1','b.epic6604':'e4_c','b.ht257':'ib_a','kt.ht061':'gp_a','kt.ht207':'gp_a','kt.ht063':'gr_b','kt.ht206':'gr_b','kt.sicoiv':'sc_d'},CREDIT={sc_d:'온유디자인'};
+const roomOf=(k,i)=>i&&i.name?ROOM[(k[0]==='b'?'b':k)+'.'+TID[nm(i.name)+sp(i.spec||i.name)]]||'':'',roomUrl=f=>new URL('../bath/easy/room/'+f+'.jpg',location.href).href;
+const pic=u=>u?new Promise(ok=>{const m=new Image;m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=u}):Promise.resolve(null);
+const W=1754,H=1240,FF='"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+function page(title){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';if(title){txt(x,title,90,128,50,700);x.textAlign='right';txt(x,[D.company,D.site].filter(Boolean).join(' · '),W-90,124,25,400,'#6b7280',760);x.textAlign='left';txt(x,'HIT TILE',90,H-52,22,800,'#b91c1c');x.textAlign='right';txt(x,'사진은 실제 색과 조금 다를 수 있습니다',W-90,H-52,20,400,'#6b7280');x.textAlign='left'}return{c,x}}
+function txt(x,t,X,Y,z,w,col,max,lines){x.font=`${w||400} ${z}px ${FF}`;x.fillStyle=col||'#1f2937';t=String(t||'');if(!max){x.fillText(t,X,Y);return 1}const L=[];let l='';for(const ch of t){if(x.measureText(l+ch).width>max&&l){const k=l.lastIndexOf(' ');if(k>l.length*.45){L.push(l.slice(0,k));l=l.slice(k+1)+ch}else{L.push(l);l=ch}}else l+=ch}L.push(l);const n=lines||1;if(L.length>n){L.length=n;L[n-1]=L[n-1].replace(/.$/,'…')}L.forEach((a,i)=>x.fillText(a,X,Y+i*z*1.35));return L.length}
+function put(x,m,X,Y,w,h,fit){x.fillStyle=fit?'#fff':'#eef0f3';x.fillRect(X,Y,w,h);if(!m){x.textAlign='center';txt(x,'사진 없음',X+w/2,Y+h/2,24,400,'#6b7280');x.textAlign='left';return}x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();const q=fit?Math.min(w/m.width,h/m.height):Math.max(w/m.width,h/m.height),a=m.width*q,b=m.height*q;x.drawImage(m,X+(w-a)/2,Y+(h-b)/2,a,b);x.restore()}
+async function pages(){const P=[],zs=Z.filter(z=>D.z[z[0]]).map(z=>({k:z[0],n:z[1],memo:D.z[z[0]].memo,L:z[2].map(t=>[z[2].length>1?t[1]:'',D.z[z[0]].t[t[0]]]).filter(a=>a[1]&&a[1].name)})).concat(D.cu.filter(c=>c.t).map(c=>({k:'',n:c.label||'다른 위치',memo:c.memo,L:[['',c.t]]}))).filter(z=>z.L.length);
+ for(const z of zs){z.room=z.k?roomOf(z.k,z.L[0][1]):'';z.rm=z.room&&await pic(roomUrl(z.room));z.im=await Promise.all(z.L.map(a=>pic(imgOf(a[1]))))}
+ // 표지
+ {const{c,x}=page(),hero=(zs.find(z=>z.rm)||{}).rm||(zs.find(z=>z.im.some(Boolean))||{im:[]}).im.find(Boolean);if(hero)put(x,hero,820,0,W-820,H);txt(x,'HIT TILE',90,150,34,800,'#b91c1c');const n=txt(x,D.site||'타일 상담',90,500,66,700,'',640,3);let y=500+n*89;txt(x,'자재 제안서',90,y,42,400);if(D.company)txt(x,D.company,90,y+=90,30,400,'#4b5563',640);const[Y,M,A]=today().split('-');txt(x,`${Y}년 ${+M}월 ${+A}일`,90,y+=54,28,400,'#6b7280');txt(x,'대구 수성구 수성로 58',90,H-90,24,400,'#6b7280');P.push(c)}
+ // 시공 위치마다 한 장
+ for(const z of zs){const{c,x}=page(z.n),top=190,memo=(z.memo||'').trim(),bot=memo?1060:1120,n=z.L.length,cap=(a,X,Y,w)=>{txt(x,(a[0]?a[0]+'  ':'')+clean(a[1].name),X,Y+46,34,700,'',w);txt(x,specOf(a[1]),X,Y+86,26,400,'#6b7280',w)};
+  if(z.rm){const h=bot-top,w=1010;put(x,z.rm,90,top,w,h);txt(x,'같은 타일로 시공한 현장'+(CREDIT[z.room]?' (촬영 '+CREDIT[z.room]+')':''),90,bot+32,21,400,'#6b7280');const th=h/n;z.L.forEach((a,i)=>{const Y=top+th*i;put(x,z.im[i],1140,Y,W-90-1140,th-112);cap(a,1140,Y+th-112,W-90-1140)})}
+  else{const g=40,w=(W-180-g*(n-1))/n,h=bot-top-112;z.L.forEach((a,i)=>{const X=90+(w+g)*i;put(x,z.im[i],X,top,w,h);cap(a,X,top+h,w)})}
+  if(memo)txt(x,memo,90,z.rm?1130:1120,28,400,'#1f2937',W-180);P.push(c)}
+ // 비슷한 제품 : 한 장에 네 쌍
+ const R=pairs();for(let i=0;i<R.length;i+=4){const{c,x}=page('비슷한 제품으로 제안드립니다'),G=R.slice(i,i+4),n=Math.max(G.length,2),g=36,w=(W-180-g*(n-1))/n;for(let j=0;j<G.length;j++){const p=G[j],X=90+(w+g)*j,one=async(o,Y,lb,red)=>{x.strokeStyle=red?'#b91c1c':'#d7dbe1';x.lineWidth=red?3:2;const m=await pic(o.img);if(m||o.name){put(x,m,X+12,Y+12,w-24,276,1)}else{x.textAlign='center';txt(x,'비슷한 제품을',X+w/2,Y+142,25,400,'#6b7280');txt(x,'찾는 중입니다',X+w/2,Y+178,25,400,'#6b7280');x.textAlign='left'}x.strokeRect(X,Y,w,300);txt(x,lb,X,Y+338,21,400,red?'#b91c1c':'#6b7280');txt(x,o.name,X,Y+376,28,700,'',w,2)};
+   await one(p.a,180,'고르신 제품');await one(p.b,690,'히트타일 제안',1);x.fillStyle='#b91c1c';x.fillRect(X+w/2-2,614,4,40);x.beginPath();x.moveTo(X+w/2-13,650);x.lineTo(X+w/2+13,650);x.lineTo(X+w/2,674);x.fill()}P.push(c)}
+ return P}
+const blobOf=(c)=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));
+async function pdf(C){const E=new TextEncoder,parts=[],off=[];let pos=0;const w=b=>{if(typeof b==='string')b=E.encode(b);parts.push(b);pos+=b.length},obj=(n,f)=>{off[n]=pos;w(n+' 0 obj\n');f();w('\nendobj\n')};w('%PDF-1.4\n');const N=C.length;obj(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>w(`<</Type/Pages/Count ${N}/Kids[${C.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ for(let i=0;i<N;i++){const n=3+i*3,j=new Uint8Array(await(await blobOf(C[i])).arrayBuffer()),s='q 842 0 0 595 0 0 cm /I Do Q';obj(n,()=>w(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`));obj(n+1,()=>{w(`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);w(j);w('\nendstream')});obj(n+2,()=>w(`<</Length ${s.length}>>stream\n${s}\nendstream`))}
+ const x=pos;w(`xref\n0 ${off.length}\n0000000000 65535 f \n`);for(let i=1;i<off.length;i++)w(String(off[i]).padStart(10,'0')+' 00000 n \n');w(`trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+let PF=null,pn=0;async function proposal(){const me=++pn;PF=null;$('pgs').innerHTML='<p class="hint">제안서를 만드는 중입니다</p>';$('pShare').disabled=$('pSave').disabled=true;try{const C=await pages(),b=await pdf(C);if(me!==pn)return;PF=new File([b],((D.site||D.company||'상담')+' 자재 제안서').replace(/[^0-9A-Za-z가-힣 ._-]/g,'').trim()+'.pdf',{type:'application/pdf'});const no=[...new Set(tiles().filter(t=>!imgOf(t[2])).map(t=>clean(t[2].name)))];$('pgs').innerHTML=no.length?`<p class="hint" style="color:var(--wa)">사진이 없는 타일: ${esc(no.join(', '))}. 창을 닫고 타일 옆 「사진 넣기」로 넣어 주세요.</p>`:'';C.forEach((c,i)=>{const m=new Image;m.className='pg';m.alt=`제안서 ${i+1}쪽`;m.src=c.toDataURL('image/jpeg',.88);$('pgs').append(m)});$('pShare').disabled=$('pSave').disabled=false}catch(e){if(me===pn)$('pgs').innerHTML='<p class="hint">제안서를 만들지 못했습니다. 다시 눌러 주세요.</p>'}}
+const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(PF);a.download=PF.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('PDF로 저장했습니다')};
+$('pSave').onclick=down;$('pShare').onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[PF]})){try{await navigator.share({files:[PF]})}catch(e){if(e.name!=='AbortError')down()}}else down()};
 /* ---- 저장 : 상담 체크리스트와 같은 시트 ---- */
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
-$('save').onclick=async()=>{const b=$('save');if(!D.company){toast('업체 이름을 먼저 적어 주세요');$('company').focus();return}if(!tiles().length){toast('고른 타일이 아직 없습니다');return}
+$('save').onclick=async()=>{const b=$('save');if(!D.company){toast('업체 이름을 먼저 적어 주세요');$('company').focus();return}if(!tiles().length&&!pairs().length){toast('고른 것이 아직 없습니다');return}
  if(sentId&&!armed(b,'이미 저장했습니다. 한 번 더 누르면 목록에 하나 더 생깁니다.'))return;b.disabled=true;b.textContent='저장하는 중';
  try{const tile={};for(const[g,b,i,k]of tiles())if(k){const z=Z.find(z=>z[2].some(t=>t[0]===k));tile[k]={name:specOf(i)&&!sp(i.name)?label(i):i.name,grout:'',yuga:'',memo:D.z[z[0]].memo||'',label:g+(b?` (${b==='벽'?'벽체':b})`:'')}}
   const more=D.cu.filter(c=>c.label||c.t).map(c=>`${c.label||'다른 위치'}: ${c.t?label(c.t):'아직 안 정함'}${c.memo?' · '+c.memo:''}`);
-  const r=await post(LIST,{company:D.company,address:D.site,contact:D.contact,sitePw:'',deliveryDate:D.date,tileDate:D.date,ceramicDate:D.date,tile,fixture:{},note:[D.note.trim(),...more].filter(Boolean).join('\n')});if(!r.success)throw Error(r.error||'');sentId=r.id;keep();toast('상담 목록에 저장했습니다')}
+  const r=await post(LIST,{company:D.company,address:D.site,contact:D.contact,sitePw:'',deliveryDate:D.date,tileDate:D.date,ceramicDate:D.date,tile,fixture:{},note:[D.note.trim(),...more,...pairs().map(p=>'제안 '+pairLine(p).slice(2))].filter(Boolean).join('\n')});if(!r.success)throw Error(r.error||'');sentId=r.id;keep();toast('상담 목록에 저장했습니다')}
  catch(e){toast('저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.')}b.disabled=false;b.textContent=sentId?'저장됨':'상담 목록에 저장'};
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3200)}
-function keep(){try{localStorage.setItem('hitConsult',JSON.stringify({D,sentId}))}catch(e){}}
+let full=false;function keep(){const S=x=>localStorage.setItem('hitConsult',JSON.stringify({D:x,sentId}));try{S(D)}catch(e){try{S(JSON.parse(JSON.stringify(D,(k,v)=>k==='img'?'':v)))}catch(e){}if(!full){full=true;toast('사진이 많아 화면을 닫으면 사진은 남지 않습니다. 제안서를 먼저 저장해 주세요.')}}}
 function fill(){for(const k of['company','site','contact','date','note'])$(k).value=D[k]||'';$('save').textContent=sentId?'저장됨':'상담 목록에 저장';draw()}
 $('newOne').onclick=e=>{if(!armed(e.currentTarget,'지금 내용을 지우고 새로 시작하려면 한 번 더 누르세요'))return;D=blank();sentId='';fill();scrollTo(0,0)};
 /* ---- 시작 ---- */
-function load(o){const d={...blank(),...o};delete d.ex;if(!Array.isArray(d.cu))d.cu=[];for(const k in d.z){const z=d.z[k];if(!z.t){delete d.z[k];continue}if(z.memo==null)z.memo=[z.yuga,z.zen&&'젠다이 '+z.zen,z.pvc&&'PVC '+z.pvc,z.grout&&'메지 '+z.grout].filter(Boolean).join(', ')}return d}
+function load(o){const d={...blank(),...o};delete d.ex;if(!Array.isArray(d.cu))d.cu=[];d.pr=(Array.isArray(d.pr)?d.pr:[]).map(p=>{const h=o=>({name:String((o||{}).name||''),img:/^data:image\//.test((o||{}).img)?o.img:''});return{a:h(p.a),b:h(p.b)}});for(const k in d.z){const z=d.z[k];if(!z.t){delete d.z[k];continue}if(z.memo==null)z.memo=[z.yuga,z.zen&&'젠다이 '+z.zen,z.pvc&&'PVC '+z.pvc,z.grout&&'메지 '+z.grout].filter(Boolean).join(', ')}return d}
 (()=>{const h=/^#c=([\w-]+)$/.exec(location.hash);try{if(h){const b=atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));if(o&&o.z)D=load(o);history.replaceState(null,'',location.pathname)}else{const s=JSON.parse(localStorage.getItem('hitConsult')||'null');if(s&&s.D&&s.D.z){D=load(s.D);sentId=s.sentId||''}}}catch(e){}fill()})();
 function resolve(){for(const[,,i]of tiles()){if(i.code||i.vendor)continue;const L=ITEMS.filter(x=>x.code&&nm(x.name)===nm(i.name)&&(sp(x.spec)||sp(x.name))===sp(i.spec));if(L.length===1)Object.assign(i,{code:L[0].code,name:L[0].name,spec:L[0].spec||i.spec,vendor:L[0].vendor||''})}draw()}
 const api=a=>fetch(MAIN,{method:'POST',body:JSON.stringify({action:a})}).then(r=>r.json());
-fetch('../bath/easy/data.json').then(r=>r.json()).then(d=>{const B=new URL('../bath/',location.href).href;for(const t of d.T){const u=B+t[4];IMG[nm(t[1])+sp(t[3])]=u;IMG[nm(t[1])]=IMG[nm(t[1])]||u}if(!ITEMS.length)ITEMS=d.T.map(t=>({name:t[1],spec:t[3]}))}).catch(()=>{});
+fetch('../bath/easy/data.json').then(r=>r.json()).then(d=>{const B=new URL('../bath/',location.href).href;for(const t of d.T){const u=B+t[4];IMG[nm(t[1])+sp(t[3])]=u;IMG[nm(t[1])]=IMG[nm(t[1])]||u;TID[nm(t[1])+sp(t[3])]=t[0]}if(!ITEMS.length)ITEMS=d.T.map(t=>({name:t[1],spec:t[3]}))}).then(draw).catch(()=>{});
 api('list_item_master').then(r=>{if(r.ok&&r.items&&r.items.length){ITEMS=r.items.map(({code,name,spec,vendor,unit})=>({code,name,spec,vendor,unit}));resolve();if(!$('picker').hidden)results()}}).catch(()=>toast('품목 목록을 불러오지 못했습니다'));
 api('stock_list').then(r=>{if(!r.ok)throw 0;STOCK=r.items||[];$('stMsg').textContent=STOCK.length?`가창 재고 ${STOCK.length}개 품목을 불러왔습니다. 타일을 고르면 재고가 바로 나옵니다.`:'가창 재고표가 아직 비어 있어 재고가 나오지 않습니다. 「정리해서 보내기」 안의 「매입처 재고 문의」로 확인하세요.';draw();if(!$('picker').hidden)results()}).catch(()=>{$('stMsg').textContent='재고표를 불러오지 못했습니다. 새로고침해 주세요.'});
 api('list_sale_vendor_contacts').then(r=>{if(r.ok&&r.contacts)CO=r.contacts}).catch(()=>{});
