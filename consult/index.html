@@ -201,7 +201,9 @@ function txt(x,t,X,Y,z,w,col,max,lines){x.font=`${w||400} ${z}px ${FF}`;x.fillSt
 function put(x,m,X,Y,w,h,fit){x.fillStyle=fit?'#fff':'#eef0f3';x.fillRect(X,Y,w,h);if(!m){x.textAlign='center';txt(x,'사진 없음',X+w/2,Y+h/2,24,400,'#6b7280');x.textAlign='left';return}x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();const q=fit?Math.min(w/m.width,h/m.height):Math.max(w/m.width,h/m.height),a=m.width*q,b=m.height*q;x.drawImage(m,X+(w-a)/2,Y+(h-b)/2,a,b);x.restore()}
 // 타일은 실제 비율로 세워서, 벽과 바닥은 같은 축척으로
 const dim=i=>{const m=(specOf(i)||'600×600').split('×').map(Number);return[Math.min(...m),Math.max(...m)]};
-const tile=(x,a,m,X,Y,w,h)=>{x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();if(m&&m.width>m.height*1.15&&h>w*1.15){x.translate(X+w/2,Y+h/2);x.rotate(Math.PI/2);put(x,m,-h/2,-w/2,h,w)}else put(x,m,X,Y,w,h);x.restore();x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(X,Y,w,h);if(a[0]){x.fillStyle='#fff';x.fillRect(X+14,Y+14,a[0].length*27+28,48);txt(x,a[0],X+28,Y+48,27,700)}};
+const tile=(x,a,m,X,Y,w,h)=>{x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();if(m&&m.width>m.height*1.15&&h>w*1.15){x.translate(X+w/2,Y+h/2);x.rotate(Math.PI/2);put(x,m,-h/2,-w/2,h,w)}else put(x,m,X,Y,w,h);x.restore();x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(X,Y,w,h);};
+// 타일 이름 옆에 벽 · 바닥
+function nameAt(x,a,X,Y,z,w){const n=clean(a[1].name),k=a[0]?z*(a[0].length+.45):0;txt(x,n,X,Y,z,700,'',w-k,1);if(a[0]){const e=Math.min(x.measureText(n).width,w-k);txt(x,a[0],X+e+z*.4,Y,z*.84,400,'#4b5563')}return 1}
 async function zoneData(){const zs=Z.filter(z=>D.z[z[0]]).map(z=>({k:z[0],o:D.z[z[0]],n:z[1],memo:D.z[z[0]].memo,L:z[2].map(t=>[z[2].length>1?t[1]:'',D.z[z[0]].t[t[0]]]).filter(a=>a[1]&&a[1].name)})).concat(D.cu.filter(c=>c.t).map(c=>({k:'',o:c,n:c.label||'다른 위치',memo:c.memo,L:[['',c.t]]}))).filter(z=>z.L.length);
  for(const z of zs){z.s=siteOf(z.k,z.o);{const q=partsOf(z.memo);z.P=q.P;z.rest=q.rest;for(const p of z.P)p.m=await pic(new URL(p.f,location.href).href)}z.rm=await pic(z.s.u);/* 이름이 같은 타일은 크기별 제품 사진의 밝기가 달라 다른 타일처럼 보이지 않게 같은 사진을 쓴다 */z.im=await Promise.all(z.L.map(a=>pic(a[1].img||imgOf((z.L.find(b=>nm(b[1].name)===nm(a[1].name))||a)[1]))))}
  return zs}
@@ -210,7 +212,7 @@ async function pages(){const P=[],zs=await zoneData();
  {const{c,x}=page(),hero=(zs.find(z=>z.rm)||{}).rm||(zs.find(z=>z.im.some(Boolean))||{im:[]}).im.find(Boolean);if(hero)put(x,hero,820,0,W-820,H);txt(x,'HIT TILE',90,150,34,800,'#b91c1c');const n=txt(x,D.site||'타일 상담',90,500,66,700,'',640,3);let y=500+n*89;txt(x,'자재 제안서',90,y,42,400);if(D.company)txt(x,D.company,90,y+=90,30,400,'#4b5563',640);const[Y,M,A]=today().split('-');txt(x,`${Y}년 ${+M}월 ${+A}일`,90,y+=54,28,400,'#6b7280');txt(x,'대구 수성구 수성로 58',90,H-90,24,400,'#6b7280');P.push(c)}
  // 시공 위치마다 한 장
  for(const z of zs){const{c,x}=page(z.n),top=190,memo=z.rest,bot=z.P.length?1000:memo?1060:1120,n=z.L.length,S=z.L.map(a=>dim(a[1])),
-  cap=(a,X,Y,w)=>{const k=txt(x,clean(a[1].name),X,Y+38,30,700,'',w,1);txt(x,specOf(a[1]),X,Y+38+k*36,26,400,'#4b5563',w)};
+  cap=(a,X,Y,w)=>{const k=nameAt(x,a,X,Y+38,30,w);txt(x,specOf(a[1]),X,Y+38+k*36,26,400,'#4b5563',w)};
   if(z.rm){const col=400,av=bot-top-n*92-(n-1)*18,q=Math.min(av/S.reduce((t,d)=>t+d[1],0),col/Math.max(...S.map(d=>d[0])));let Y=top;z.L.forEach((a,i)=>{const w=S[i][0]*q,h=S[i][1]*q;tile(x,a,z.im[i],90,Y,w,h);cap(a,90,Y+h,col);Y+=h+110});
    put(x,z.rm,530,top,W-90-530,bot-top);if(z.s.same)txt(x,'같은 타일로 시공한 현장'+(z.s.c?' (촬영 '+z.s.c+')':''),530,bot+32,21,400,'#6b7280')}
   else{const g=70,q=Math.min((bot-top-92)/Math.max(...S.map(d=>d[1])),(W-180-g*(n-1))/S.reduce((t,d)=>t+d[0],0)),tw=S.reduce((t,d)=>t+d[0]*q,0)+g*(n-1);let X=(W-tw)/2;z.L.forEach((a,i)=>{const w=S[i][0]*q,h=S[i][1]*q;tile(x,a,z.im[i],X,top,w,h);cap(a,X,top+h,Math.max(w,360));X+=w+g})}
@@ -228,7 +230,7 @@ async function cards(){const P=[],zs=await zoneData(),w=1080,M=56,I=w-M*2,note='
  // 위치마다 한 장 : 위에 시공사진, 아래에 타일
  for(const z of zs){const S=z.L.map(a=>dim(a[1])),n=z.L.length,g=40,memo=z.rest,st=z.P.filter(p=>p.strip),tb=z.P.filter(p=>!p.strip),side=n===1&&tb.length?tb.shift():null,per=tb.length%3===0?3:2,w3=(I-24*(per-1))/per,rw=Math.round(w3*.75)+112,rows=Math.ceil(tb.length/per),ph=st.length*170+rows*rw,rh=z.rm?Math.round(Math.min(900,Math.max(560,I*z.rm.height/z.rm.width))):0,cw=side?(I-g)/2:(I-g*(n-1))/n,mx=Math.max(...S.map(d=>d[1])),q=Math.min((z.rm?520:900)/mx,(z.rm?Math.min(cw,460):cw)/Math.max(...S.map(d=>d[0]))),th=mx*q,top=210+(rh?rh+(z.s.same?74:40):0),h=Math.round(top+th+140+(ph?ph+12:0)+(memo?76:0)+70),{c,x}=card(h,z.n);
   if(z.rm){put(x,z.rm,M,210,I,rh);if(z.s.same)txt(x,'같은 타일로 시공한 현장'+(z.s.c?' (촬영 '+z.s.c+')':''),M,210+rh+36,25,400,'#6b7280')}
-  z.L.forEach((a,i)=>{const X=M+(cw+g)*i,hh=S[i][1]*q;tile(x,a,z.im[i],X,top,S[i][0]*q,hh);const k=txt(x,clean(a[1].name),X,top+hh+52,38,700,'',cw,1);txt(x,specOf(a[1]),X,top+hh+52+k*46,32,400,'#4b5563',cw)});
+  z.L.forEach((a,i)=>{const X=M+(cw+g)*i,hh=S[i][1]*q;tile(x,a,z.im[i],X,top,S[i][0]*q,hh);const k=nameAt(x,a,X,top+hh+52,38,cw);txt(x,specOf(a[1]),X,top+hh+52+k*46,32,400,'#4b5563',cw)});
   const box=(p,X,Y,w,h2)=>{put(x,p.m,X,Y,w,h2,p.fit);x.strokeStyle='#c9ced6';x.lineWidth=2;x.strokeRect(X,Y,w,h2)};
   if(side){const X=M+cw+g,hh=side.fit?cw:cw*.75;box(side,X,top,cw,hh);txt(x,side.n,X,top+hh+52,38,700,'',cw,1);txt(x,side.s,X,top+hh+98,32,400,'#4b5563',cw,1)}
   let Y=top+th+142;st.forEach(p=>{box(p,M,Y,I,I*120/1600);txt(x,[p.n,p.s,extra(p)].filter(Boolean).join('  '),M,Y+120,32,700,'',I,1);Y+=170});
