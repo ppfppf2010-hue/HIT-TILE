@@ -46,7 +46,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ask{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.6 + 4px);padding:calc(var(--u)*2.4 + 4px) max(14px,calc(var(--u)*4)) 0}
 .cards{flex:1;min-height:0;display:grid;gap:calc(var(--u)*1.6 + 4px);grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
 .cards.stack{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
-.cards.four{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.cards.six{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
+.cards.four{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}#mq:not([hidden]){display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2.6);color:#fff;font-size:clamp(15px,calc(var(--u)*2.5),27px);line-height:1.5}#mq img{width:clamp(96px,calc(var(--u)*17),184px);border-radius:10px;background:#fff}#mq p{margin:0}#mq b{font-size:1.25em}
+.cards.six{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
 .cards.scroll{flex:1;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(clamp(104px,calc(var(--u)*22),250px),1fr));align-content:start;padding-bottom:12px}
 .cd{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:0;background:#fff;border-radius:18px;overflow:hidden;border:4px solid #fff;box-shadow:0 2px 9px rgba(60,48,30,.12);text-align:center}
 .cd:active{transform:scale(.98)}
@@ -95,7 +96,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <body>
 <section class="scr" id="home"><div class="pic p3" style="background-image:url(easy/room/home3.jpg)"></div><div class="pic p2" style="background-image:url(easy/room/home2.jpg)"></div><div class="pic p1" style="background-image:url(easy/room/home1.jpg)"></div><div class="shade"></div>
  <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
- <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
+ <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a><div id="mq" hidden><img src="easy/qr_phone.png" alt="휴대폰 상담 QR"><p><b>내 휴대폰으로 상담하기</b><br>휴대폰 카메라로 찍으시면 바로 시작됩니다</p></div></div></section>
 <section class="scr" id="who" hidden><div class="top"><ol><li class="on">상담 시작</li></ol><button class="call" data-call>직원 호출</button></div>
  <div class="ask"><h1 class="h1" id="wt">성함과 현장을 적어 주세요</h1><form id="wf" novalidate autocomplete="off"><label>성함 또는 업체 이름<input id="wn" autocomplete="off"></label><label>연락처 (업체는 안 적으셔도 됩니다)<input id="wp" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label><label>현장<input id="wa" autocomplete="off" placeholder="예: 수성구 범어동 ○○아파트"></label><p id="werr" role="alert"></p></form><p class="sub">적어 주신 내용은 상담과 견적 안내에만 쓰고, 원하시면 지워 드립니다.</p></div>
  <div class="foot"><button class="big sec" id="wb" style="flex:1">← 처음으로</button><button class="big pri" id="wo" style="flex:2.2">동의하고 상담 시작</button></div></section>
@@ -116,8 +117,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <div class="ov" id="oi" hidden style="z-index:9"><div class="box"><h1 class="h1">계속 상담하시겠어요?</h1><p class="sub"><b id="cnt">30</b>초 뒤 첫 화면으로 돌아갑니다.</p><button class="big pri" id="stay">계속할게요</button></div></div>
 <script src="../appkey.js"></script>
 <script>
-const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search),FROM=/[?&]from=list/.test(location.search),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-if(KIOSK)$('pro').hidden=true;
+const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search),FROM=/[?&]from=list/.test(location.search),PHONE=!KIOSK&&/[?&]m\b/.test(location.search)/* 매장 QR(/t/)을 찍고 들어온 손님 휴대폰 */,esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+if(KIOSK||PHONE)$('pro').hidden=true;if(KIOSK)$('mq').hidden=false;
 /* ===== 추천 목록 — 바꿀 때 여기만 고친다 ===== */
 const REC={
  en:{iv:{c:['ht018','va6'],v:['ht257','ht250']},gr:{c:['ht248','ht094'],v:['ht248','ht094']}},
@@ -263,7 +264,7 @@ function record(){const tile={},fixture={},put=(k,r,l,memo='')=>{const t=tl(eff(
 const TV=/web0s|webos/i.test(navigator.userAgent);/* 스탠바이미에는 파일이 저장되지 않으므로 QR로만 */
 $('dlf').hidden=KIOSK;const sheet=()=>{const b=record(),z={},P={entrance:'en',kitchen:'kt',veranda:'vr',floor:'fl',artwall:'aw',commonWall:'b1',commonFloor:'b1',masterWall:'b2',masterFloor:'b2'},FL={toilet:'양변기',sink:'세면대',sinkFaucet:'세면 수전 · 샤워 수전',cabinet:'욕실장'};for(const k in b.tile){const t=b.tile[k],q=z[P[k]]=z[P[k]]||{t:{},memo:[t.yuga,t.memo].filter(Boolean).join(', ')};q.t[k]={name:t.name}}const KF=(b.fixture.common||{}).kitchenFaucet;if(KF&&z.kt)z.kt.memo=[z.kt.memo,KF].filter(Boolean).join(', ');for(const f in b.fixture)if(z[f==='common'?'b1':'b2'])z[f==='common'?'b1':'b2'].memo=[z[f==='common'?'b1':'b2'].memo,...Object.keys(FL).filter(k=>b.fixture[f][k]).map(k=>FL[k]+' '+b.fixture[f][k])].filter(Boolean).join(', ');
  return'../consult/index.html?show&pdf#c='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({company:WHO.name||'',site:WHO.site||'',z})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
-$('dl').onclick=()=>{location.href=sheet()};
+$('dl').onclick=()=>{if(PHONE)history.replaceState(null,'','#s='+enc());/* 돌아왔을 때 고른 것이 남아 있게 */location.href=sheet()};
 // 접수 창 : 이 화면을 떠나지 않고 뒤에서 만들어 내려받는다
 const QL='상담서 내려받기 (PDF)';let QT=0;function qend(t){clearTimeout(QT);document.getElementById('pf')?.remove();$('qdl').disabled=false;$('qdl').textContent=t||QL;if(t)QT=setTimeout(()=>$('qdl').textContent=QL,4000)}
 $('qdl').onclick=()=>{qend();$('qdl').disabled=true;$('qdl').textContent='상담서를 만드는 중입니다';const f=document.createElement('iframe');f.id='pf';f.style.cssText='position:fixed;left:-2000px;top:0;width:500px;height:800px;border:0';f.src=sheet();document.body.append(f);QT=setTimeout(()=>qend('만들지 못했습니다. 다시 눌러 주세요'),40000)};
@@ -273,10 +274,10 @@ $('again').onclick=home;
 const enc=()=>btoa(JSON.stringify(S)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function load(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return false;try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!Array.isArray(o.rooms)||!o.rooms.length)return false;S=o;for(const k of flow()){const v=S[k],p=k.split('.')[1];if(v===undefined){if(XP[p])continue;/* 예전 QR에는 없던 질문 */return S={},false}if(XP[p]&&!xv(p,v))return S={},false;if(p==='tile'&&!tl(v)||GN[p]&&(p==='drain'?!DR.some(d=>d[0]===v):!fx(GN[p][0],v)))return S={},false}done();return true}catch(e){S={};return false}}
 const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
-$('go').onclick=async()=>{if(!KIOSK){$('fn').value=WHO.name||'';$('ft').value=WHO.tel||'';$('fa').value=WHO.site||'';$('of').hidden=false;return}
+$('go').onclick=async()=>{if(!KIOSK&&!(PHONE&&WHO.name)){$('fn').value=WHO.name||'';$('ft').value=WHO.tel||'';$('fa').value=WHO.site||'';$('of').hidden=false;return}
  const g=$('go');if(g.disabled)return;g.disabled=true;g.textContent='접수하는 중';const ok=WHO.name?await submit():true;g.disabled=false;g.textContent=GOT;if($('done').hidden)return;
- $('qt').textContent=ok?'접수했습니다':'접수하지 못했습니다';$('qs').textContent=ok?'고르신 내용을 정리해서 연락드리겠습니다. 휴대폰으로 상담서를 받으시려면 아래를 찍어 주세요.':'인터넷이 잠시 끊긴 것 같습니다. 다시 눌러 보시고, 안 되면 직원을 불러 주세요.';$('qre').hidden=ok;$('qok').hidden=!ok;$('qdl').hidden=!ok||TV;qend();$('oq').hidden=false;$('qr').textContent='';$('qr').hidden=!ok;if(!ok)return;speak($('qt').textContent);try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent=''}};
-const GOT=KIOSK?'이대로 접수하기':'견적 받기';$('go').textContent=GOT;$('qre').onclick=()=>$('go').click();
+ $('qt').textContent=ok?'접수했습니다':'접수하지 못했습니다';$('qs').textContent=ok?'고르신 내용을 정리해서 연락드리겠습니다. '+(PHONE?'상담서가 필요하시면 아래를 눌러 주세요.':'휴대폰으로 상담서를 받으시려면 아래를 찍어 주세요.'):'인터넷이 잠시 끊긴 것 같습니다. 다시 눌러 보시고, 안 되면 직원을 불러 주세요.';$('qre').hidden=ok;$('qok').hidden=!ok;$('qdl').hidden=!ok||TV;qend();$('oq').hidden=false;$('qr').textContent='';$('qr').hidden=!ok||PHONE;if(!ok)return;speak($('qt').textContent);if(PHONE)return;try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent=''}};
+const GOT=KIOSK||PHONE?'이대로 접수하기':'견적 받기';$('go').textContent=GOT;$('qre').onclick=()=>$('go').click();
 $('qok').onclick=()=>{if(FROM){location.href='../checklist/';return}home()};
 $('form').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''});
 $('form').onsubmit=async e=>{e.preventDefault();const f=i=>$(i).value.trim(),bad=[['fn',!f('fn')],['ft',f('ft').replace(/\D/g,'').length<9]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent='이름과 연락처를 확인해 주세요.';$(bad[0][0]).focus();return}
@@ -300,6 +301,8 @@ function speak(t,end){if(!snd||!t)return 0;hush();const id=UT,fin=()=>{if(UT!==i
 function web(u,id,fin){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>{if(UT!==id)return;SRC=AC.createBufferSource();SRC.buffer=b;SRC.connect(AC.destination);SRC.onended=fin;SRC.start()}).catch(fin)}catch(e){fin()}}
 fetch('easy/voice.json').then(r=>r.json()).then(async v=>{VM=v;if(KIOSK)for(const k in v)await fetch('easy/v/'+v[k][0]).then(r=>r.arrayBuffer()).catch(()=>{})}).catch(()=>{});
 /* 손님이 떠나면 처음으로(실물 보러 다녀올 시간 4분) */
+// 휴대폰의 「뒤로」는 상담을 나가지 않고 이전 단계로 간다
+if(PHONE){$('start').addEventListener('click',()=>history.pushState(1,''));addEventListener('popstate',()=>{if(!$('home').hidden)return;const o=[...document.querySelectorAll('.ov')].find(x=>!x.hidden);if(o)o.hidden=true;else if(!$('who').hidden){home();return}else if(!$('done').hidden){const f=flow();go(f[f.length-1])}else{const b=step==='rooms'&&!look;$('back').click();if(b)return}history.pushState(1,'')})}
 let I=0,J=0;function idle(){if(!KIOSK)return;clearTimeout(I);I=setTimeout(()=>{if(!$('home').hidden){idle();return}let n=30;$('cnt').textContent=n;$('oi').hidden=false;speak('계속 상담하시겠어요?');clearInterval(J);J=setInterval(()=>{$('cnt').textContent=--n;if(n<=0){clearInterval(J);home();idle()}},1000)},240000)}
 for(const x of['pointerdown','keydown','scroll'])addEventListener(x,()=>{if(!$('oi').hidden){clearInterval(J);$('oi').hidden=true}idle()},{passive:true,capture:true});idle();
 const ready=fetch('easy/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TL=d.T.sort((a,b)=>a[1].localeCompare(b[1],'ko'));for(const t of TL)T[t[0]]=t;F=d.F;fetch(SHEET).then(r=>r.ok?r.text():'').then(t=>{PH=csv(t).slice(1).filter(r=>r.length>4);if(step.endsWith('.tile')&&!$('st').hidden&&!$('say'))go(step,1)}).catch(()=>{});return true});
