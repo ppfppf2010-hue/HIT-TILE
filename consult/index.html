@@ -100,7 +100,7 @@ const nm=s=>n0(s).replace(/^(hh|hs|hv|ct|wt)(?=[가-힣])/,'').replace(/\d{2,4}x
 const specOf=i=>{const m=sp(i.spec)||sp(i.name);return m?m.replace('x','×'):''};
 const clean=s=>String(s||'').replace(/^(HH|HS|HV|CT|WT)\s+/,'').replace(/\s*\d{2,4}\s*[×xX*]\s*\d{2,4}\s*$/,'').trim();
 /* ---- 재고 : 코드가 같거나, 이름과 규격이 같은 줄 ---- */
-function stockOf(i){if(!STOCK||!i||!i.name)return null;const a=nm(i.name),s=sp(i.spec)||sp(i.name);if(!a)return[];
+function stockOf(i){if(!STOCK||!STOCK.length||!i||!i.name)return null;const a=nm(i.name),s=sp(i.spec)||sp(i.name);if(!a)return[];
  return STOCK.filter(r=>(i.code&&r.code&&i.code.toUpperCase()===r.code.toUpperCase())||(nm(r.name)===a&&(!s||!(sp(r.spec)||sp(r.name))||(sp(r.spec)||sp(r.name))===s)))}
 const sumQ=L=>Math.round(L.reduce((a,r)=>a+(+r.qty||0),0)*100)/100;
 function stBadge(i,q){const L=stockOf(i);if(!L)return'';const h=sumQ(L),u=(L[0]&&L[0].unit)||i.unit||'';if(!h)return'<span class="b">가창에 없음</span>';
@@ -157,7 +157,7 @@ $('company').onblur=()=>setTimeout(()=>$('coList').hidden=true,200);
 function openPick(t){target=t;$('pkT').textContent=!t?'가창 재고 찾기':t.ex?'품목 찾기':'타일 찾기';$('pkOnly').hidden=!t;$('picker').hidden=false;$('pkQ').value='';results();$('pkQ').focus()}
 $('pkOnly').onclick=()=>{only=!only;$('pkOnly').classList.toggle('on',only);results()};$('findStock').onclick=()=>openPick(null);
 function results(){const raw=$('pkQ').value.trim(),w=raw.split(/\s+/).map(n0).filter(Boolean),hit=i=>{const s=n0(i.name+' '+(i.spec||'')+' '+(i.vendor||'')+' '+(i.code||''));return w.every(x=>s.includes(x))||s.includes(n0(raw))};let L;
- if(!target){if(!STOCK){$('pkR').innerHTML='<p class="hint">재고표를 불러오지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.</p>';return}
+ if(!target){if(STOCK&&!STOCK.length){$('pkR').innerHTML='<p class="hint">가창 재고표가 아직 비어 있습니다.</p>';return}if(!STOCK){$('pkR').innerHTML='<p class="hint">재고표를 불러오지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.</p>';return}
   L=STOCK.filter(hit);$('pkR').innerHTML=(L.length?`<p class="hint">${L.length}개 품목</p>`:'<p class="hint">가창 재고표에 없습니다. 매입처에 확인해 주세요.</p>')+L.slice(0,150).map(r=>`<div class="res"><div><b>${esc(r.name)}</b><small>${esc([r.spec,r.source,r.memo].filter(Boolean).join(' · '))}</small></div><span class="b ok">${r.qty}${esc(r.unit||'')}</span></div>`).join('');return}
  L=ITEMS.filter(hit);if(!target.ex&&!raw)L=L.filter(i=>sp(i.spec)||sp(i.name));if(only)L=L.filter(i=>sumQ(stockOf(i)||[])>0);const all=L.length;L=L.slice(0,60);
  $('pkR').innerHTML=(raw?'<button class="res" data-free><div><b>「'+esc(raw)+'」 그대로 넣기</b><small>목록에 없는 품목일 때</small></div></button>':'')+L.map((i,k)=>{const im=IMG[nm(i.name)+sp(i.spec||i.name)]||IMG[nm(i.name)];return`<button class="res" data-r="${k}">${target.ex?'':`<i${im?` style="background-image:url(${esc(im)})"`:''}></i>`}<div><b>${esc(clean(i.name))}</b><small>${esc([specOf(i)||i.spec,i.vendor].filter(Boolean).join(' · '))}</small></div>${stBadge(i,1)}</button>`}).join('')+(all>60?`<p class="hint">${all}개 중 60개만 보입니다. 이름을 더 써 주세요.</p>`:!all?'<p class="hint">찾는 품목이 없습니다.</p>':'');
@@ -201,7 +201,7 @@ function resolve(){for(const[,,i]of tiles()){if(i.code||i.vendor)continue;const 
 const api=a=>fetch(MAIN,{method:'POST',body:JSON.stringify({action:a})}).then(r=>r.json());
 fetch('../bath/easy/data.json').then(r=>r.json()).then(d=>{const B=new URL('../bath/',location.href).href;for(const t of d.T){const u=B+t[4];IMG[nm(t[1])+sp(t[3])]=u;IMG[nm(t[1])]=IMG[nm(t[1])]||u}if(!ITEMS.length)ITEMS=d.T.map(t=>({name:t[1],spec:t[3]}))}).catch(()=>{});
 api('list_item_master').then(r=>{if(r.ok&&r.items&&r.items.length){ITEMS=r.items.map(({code,name,spec,vendor,unit})=>({code,name,spec,vendor,unit}));resolve();if(!$('picker').hidden)results()}}).catch(()=>toast('품목 목록을 불러오지 못했습니다'));
-api('stock_list').then(r=>{if(!r.ok)throw 0;STOCK=r.items||[];$('stMsg').textContent=STOCK.length?`가창 재고 ${STOCK.length}개 품목을 불러왔습니다. 타일을 고르면 재고가 바로 나옵니다.`:'가창 재고표가 비어 있습니다. 매입처 재고는 「매입처 재고 문의」로 확인하세요.';draw();if(!$('picker').hidden)results()}).catch(()=>{$('stMsg').textContent='재고표를 불러오지 못했습니다. 새로고침해 주세요.'});
+api('stock_list').then(r=>{if(!r.ok)throw 0;STOCK=r.items||[];$('stMsg').textContent=STOCK.length?`가창 재고 ${STOCK.length}개 품목을 불러왔습니다. 타일을 고르면 재고가 바로 나옵니다.`:'가창 재고표가 아직 비어 있어 재고가 나오지 않습니다. 「정리해서 보내기」 안의 「매입처 재고 문의」로 확인하세요.';draw();if(!$('picker').hidden)results()}).catch(()=>{$('stMsg').textContent='재고표를 불러오지 못했습니다. 새로고침해 주세요.'});
 api('list_sale_vendor_contacts').then(r=>{if(r.ok&&r.contacts)CO=r.contacts}).catch(()=>{});
 </script>
 </body>
