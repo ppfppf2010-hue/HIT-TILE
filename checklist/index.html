@@ -441,6 +441,7 @@
     <a href="#" class="back-link" onclick="showView('list'); return false;">← 목록으로</a>
     <div class="success-banner">✓ 상담완료 · 발주대기로 저장되었습니다 (이대한님 이메일로 발송됨)</div>
     <div id="detailContainer"></div>
+    <button class="primary" id="consultBtn" style="margin-bottom:10px;" onclick="goToConsult(currentRecord)">📷 업체에 보낼 사진 만들기</button>
     <button class="secondary" id="tileCalcBtn" onclick="goToTileCalcFromCurrent()">📐 타일 수량 계산 (사이즈 입력)</button>
     <button class="secondary" id="saleLinkBtn" onclick="goToSaleRegistrationFromCurrent()">🧾 판매등록으로 연결</button>
     <button class="secondary" id="reportBtn" onclick="openCustomerReport()">🖨 고객 리포트 (A4 출력 · 고르신 타일 정리)</button>
@@ -578,6 +579,7 @@ function renderConsultationList(records){
           <span class="company">${escapeHtml(company || '(업체명 없음)')}</span>
           <div class="badge-col">
             <span class="badge">${escapeHtml(status)}</span>
+            <button type="button" class="sale-btn" onclick="event.stopPropagation(); goToConsult((window._consultationRecords || [])[${idx}])">보낼 사진</button>
             <button type="button" class="sale-btn" onclick="event.stopPropagation(); goToTileCalcFromList(${idx})">수량계산</button>
             <button type="button" class="sale-btn" onclick="event.stopPropagation(); goToSaleRegistrationFromList(${idx})">판매등록</button>
             <button type="button" class="cancel-btn" onclick="event.stopPropagation(); cancelConsultation(${idx})">상담 취소</button>
@@ -708,6 +710,56 @@ async function goToTileCalc(rec){
     rows,
   };
   window.location.href = '../tile-calc/index.html?prefill=' + encodeURIComponent(JSON.stringify(payload));
+}
+
+// ---- 상담 1건을 상담 정리(../consult/)로 넘긴다 : 업체에 보낼 사진을 만든다. 현장비번은 넘기지 않는다 ----
+async function goToConsult(rec){
+  if(!rec) return;
+  await loadItemMaster();
+  const tile = safeParse(pickField(rec, ['tile_json']) || '{}');
+  const fixture = safeParse(pickField(rec, ['fixture_json']) || '{}');
+  const PLACE = { entrance:['en'], kitchen:['kt'], veranda:['vr'], commonWall:['b1'], commonFloor:['b1'], masterWall:['b2'], masterFloor:['b2'], floor:['fl'], artwall:['aw'] };
+  const none = v => !v || /^(-|x|없음|무|해당없음)$/i.test(v);
+  const z = {}, cu = [], words = {};
+  const add = (box, v) => { v.split(/[,\n]/).map(t => t.trim()).filter(t => !none(t)).forEach(t => { if(!box.includes(t)) box.push(t); }); };
+  Object.keys(tile).forEach(key => {
+    const d = tile[key] || {}, name = (d.name || '').trim();
+    if(!name) return;
+    const item = itemMasterCache.find(it => it.name === name) || {};
+    const t = { name, code: item.code || '', spec: item.spec || '', vendor: item.vendor || '' };
+    const g = (d.grout || '').trim(), y = (d.yuga || '').trim(), m = [];
+    if(!none(y)) add(m, /유가/.test(y) ? y : y + ' 유가');
+    if(!none(g)) add(m, /메지/.test(g) ? g : '메지 ' + g);
+    add(m, d.memo || '');
+    if(PLACE[key]){
+      const k = PLACE[key][0];
+      z[k] = z[k] || { t: {} };
+      z[k].t[key] = t;
+      words[k] = words[k] || [];
+      m.forEach(v => add(words[k], v));
+    } else {
+      cu.push({ label: tileRowLabel(key, d).replace('\n', ' '), t, memo: m.join(', ') });
+    }
+  });
+  FIXTURE_ZONES.forEach(zone => FIXTURE_ITEMS.forEach(item => {
+    const v = ((fixture[zone.key] || {})[item.key] || '').trim();
+    if(none(v)) return;
+    const k = item.key === 'kitchenFaucet' ? 'kt' : zone.key === 'common' ? 'b1' : 'b2';
+    z[k] = z[k] || { t: {} };
+    words[k] = words[k] || [];
+    const bare = item.label.replace(/\s/g, '');
+    add(words[k], v.replace(/\s/g, '').includes(bare) ? v : item.label + ' ' + v);
+  }));
+  Object.keys(z).forEach(k => { z[k].memo = (words[k] || []).join(', '); });
+  const data = {
+    id: pickField(rec, ['id']),
+    company: pickField(rec, ['업체','company']),
+    site: pickField(rec, ['현장주소','address']),
+    contact: String(pickField(rec, ['연락처','contact']) || ''),
+    date: formatDateOnly(pickField(rec, ['배송일정','deliveryDate','타일시공일','tileDate'])),
+    note: '', z, cu,
+  };
+  window.location.href = '../consult/index.html#c=' + encodeReportData(data);
 }
 
 function goToTileCalcFromList(idx){
