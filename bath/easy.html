@@ -104,8 +104,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  <div class="foot"><button class="big sec" id="back" style="flex:1">← 이전</button><button class="big pri" id="ok" style="flex:2.2"></button></div></section>
 <section class="scr" id="done" hidden><div class="top"><ol><li class="on">상담 내용 정리</li></ol><button class="call" data-call>직원 호출</button></div>
  <div class="ask"><h1 class="h1">이렇게 준비하겠습니다</h1><div class="list" id="list"></div></div>
+ <div class="foot" id="dlf" hidden style="padding-bottom:0"><button class="big sec" id="dl" style="flex:1">상담서 내려받기 (PDF)</button></div>
  <div class="foot"><button class="big sec" id="again" style="flex:1">처음부터</button><button class="big pri" id="go" style="flex:2">견적 받기</button></div></section>
-<div class="ov" id="oq" hidden><div class="box"><h1 class="h1" id="qt"></h1><p class="sub" id="qs"></p><div id="qr"></div><button class="big pri" id="qre" hidden>다시 접수하기</button><button class="big pri" id="qok">다 했어요</button><button class="big sec" data-x>돌아가기</button></div></div>
+<div class="ov" id="oq" hidden><div class="box"><h1 class="h1" id="qt"></h1><p class="sub" id="qs"></p><div id="qr"></div><button class="big pri" id="qre" hidden>다시 접수하기</button><button class="big sec" id="qdl">상담서 내려받기 (PDF)</button><button class="big pri" id="qok">다 했어요</button><button class="big sec" data-x>돌아가기</button></div></div>
 <div class="ov" id="of" hidden><form class="box" id="form" novalidate><h1 class="h1">견적 신청</h1>
  <label>이름<input id="fn" autocomplete="name"></label><label>연락처<input id="ft" type="tel" inputmode="tel" autocomplete="tel"></label><label>현장 주소 (동네까지만 적어도 됩니다)<input id="fa" placeholder="예: 수성구 범어동"></label>
  <label>무엇이 필요하세요?<select id="fw"><option>자재만 구매</option><option>시공도 상담 원함</option></select></label><label>언제쯤 하실 예정이세요?<select id="fd"><option>1개월 안</option><option>1~3개월</option><option>3개월 이후</option><option>아직 미정</option></select></label>
@@ -247,6 +248,15 @@ const LIST='https://script.google.com/macros/s/AKfycbyGTRMKSfiTQvhAeFDH0BUtFYjha
 function record(){const tile={},fixture={},put=(k,r,l)=>{const t=tl(eff(r,'tile')),d=eff(r,'drain');tile[k]={name:t[1]+' '+szOf(r,t),grout:'',yuga:d?(d==='d2'?'라인 유가':'기본 유가'):'',memo:'',label:l}};
  for(const r of zones()){if(r==='en')put('entrance',r,'현관');else if(r==='kt')put('kitchen',r,'주방');else if(r==='vr')put('veranda',r,'베란다');else{const m=r==='b2',n=m?'안방욕실':'공동욕실';put(m?'masterWall':'commonWall',r,n+' (벽체)');put(m?'masterFloor':'commonFloor',r,n+' (바닥)');const g=(p)=>{const o=fx(GN[p][0],eff(r,p));return o?o[1]+(o[2]?' '+o[2].split(' · ')[0]:''):''},tap=g('tap');fixture[m?'master':'common']={toilet:g('toilet'),sink:g('basin'),sinkFaucet:tap,showerFaucet:tap,cabinet:g('cab')}}}
  return{company:WHO.name,address:WHO.site,contact:WHO.tel,sitePw:'',deliveryDate:'',tileDate:'',ceramicDate:'',tile,fixture,noEvent:true,note:'개인 손님 · 매장 화면에서 직접 고름'}}
+// 휴대폰(QR로 연 화면)에서만 : 상담서 PDF는 상담 정리 화면이 만든다
+const TV=/web0s|webos/i.test(navigator.userAgent);/* 스탠바이미에는 파일이 저장되지 않으므로 QR로만 */
+$('dlf').hidden=KIOSK;const sheet=()=>{const b=record(),z={},P={entrance:'en',kitchen:'kt',veranda:'vr',commonWall:'b1',commonFloor:'b1',masterWall:'b2',masterFloor:'b2'},FL={toilet:'양변기',sink:'세면대',sinkFaucet:'세면 수전 · 샤워 수전',cabinet:'욕실장'};for(const k in b.tile){const t=b.tile[k],q=z[P[k]]=z[P[k]]||{t:{},memo:t.yuga};q.t[k]={name:t.name}}for(const f in b.fixture)z[f==='common'?'b1':'b2'].memo=[z[f==='common'?'b1':'b2'].memo,...Object.keys(FL).filter(k=>b.fixture[f][k]).map(k=>FL[k]+' '+b.fixture[f][k])].filter(Boolean).join(', ');
+ return'../consult/index.html?show&pdf#c='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({company:WHO.name||'',site:WHO.site||'',z})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+$('dl').onclick=()=>{location.href=sheet()};
+// 접수 창 : 이 화면을 떠나지 않고 뒤에서 만들어 내려받는다
+const QL='상담서 내려받기 (PDF)';let QT=0;function qend(t){clearTimeout(QT);document.getElementById('pf')?.remove();$('qdl').disabled=false;$('qdl').textContent=t||QL;if(t)QT=setTimeout(()=>$('qdl').textContent=QL,4000)}
+$('qdl').onclick=()=>{qend();$('qdl').disabled=true;$('qdl').textContent='상담서를 만드는 중입니다';const f=document.createElement('iframe');f.id='pf';f.style.cssText='position:fixed;left:-2000px;top:0;width:500px;height:800px;border:0';f.src=sheet();document.body.append(f);QT=setTimeout(()=>qend('만들지 못했습니다. 다시 눌러 주세요'),40000)};
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='sheet-ok')setTimeout(()=>qend('내려받았습니다'),1500);if(e.origin===location.origin&&e.data==='sheet-no')qend('만들지 못했습니다. 다시 눌러 주세요')});
 async function submit(){const b=JSON.stringify(record());if(SAVED===b)return true;try{const r=await(await fetch(LIST,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b})).json();if(!r.success)return false;SAVED=b;return true}catch(e){return false}}
 $('again').onclick=home;
 const enc=()=>btoa(JSON.stringify(S)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -254,7 +264,7 @@ function load(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return false;t
 const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
 $('go').onclick=async()=>{if(!KIOSK){$('fn').value=WHO.name||'';$('ft').value=WHO.tel||'';$('fa').value=WHO.site||'';$('of').hidden=false;return}
  const g=$('go');if(g.disabled)return;g.disabled=true;g.textContent='접수하는 중';const ok=WHO.name?await submit():true;g.disabled=false;g.textContent=GOT;if($('done').hidden)return;
- $('qt').textContent=ok?'접수했습니다':'접수하지 못했습니다';$('qs').textContent=ok?'고르신 내용을 정리해서 연락드리겠습니다. 휴대폰으로도 보시려면 아래를 찍어 주세요.':'인터넷이 잠시 끊긴 것 같습니다. 다시 눌러 보시고, 안 되면 직원을 불러 주세요.';$('qre').hidden=ok;$('qok').hidden=!ok;$('oq').hidden=false;$('qr').textContent='';$('qr').hidden=!ok;if(!ok)return;speak($('qt').textContent);try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent=''}};
+ $('qt').textContent=ok?'접수했습니다':'접수하지 못했습니다';$('qs').textContent=ok?'고르신 내용을 정리해서 연락드리겠습니다. 휴대폰으로 상담서를 받으시려면 아래를 찍어 주세요.':'인터넷이 잠시 끊긴 것 같습니다. 다시 눌러 보시고, 안 되면 직원을 불러 주세요.';$('qre').hidden=ok;$('qok').hidden=!ok;$('qdl').hidden=!ok||TV;qend();$('oq').hidden=false;$('qr').textContent='';$('qr').hidden=!ok;if(!ok)return;speak($('qt').textContent);try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent=''}};
 const GOT=KIOSK?'이대로 접수하기':'견적 받기';$('go').textContent=GOT;$('qre').onclick=()=>$('go').click();
 $('qok').onclick=()=>{if(FROM){location.href='../checklist/';return}home()};
 $('form').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''});
