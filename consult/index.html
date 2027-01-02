@@ -54,18 +54,24 @@ button.b{min-height:32px;padding:4px 11px;border:1px solid transparent}button.b:
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 17px;border-radius:9px;z-index:20;max-width:90vw;font-size:15px}
 .ac{position:relative}.acl{position:absolute;z-index:4;left:0;right:0;background:#fff;border:1px solid #cfd4db;border-radius:8px;max-height:230px;overflow:auto;box-shadow:0 6px 18px #0002}
 .acl button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px;border-bottom:1px solid var(--line)}
+/* 매장 화면(?show) : 업체가 직접 누른다. 매입처 · 재고 · 다른 업체 이름은 불러오지도 보이지도 않는다 */
+.show{--red:#0d6e72;--bg:#f4f1eb}.show .bar button{max-width:none}.show #coSec{display:none}#callov{position:fixed;inset:0;z-index:30;background:#a5371f;display:grid;place-items:center;padding:20px}#callov div{background:#fff;border-radius:18px;padding:26px;text-align:center;font-size:20px;font-weight:700}#callov button{margin-top:18px}
+.show #findStock,.show #newOne,.show .hint,.show .bd,.show .siteb,.show #prSec,.show .tabs,.show #tabP>div:first-child{display:none!important}.show.phone #tabP>div:first-child{display:grid!important}.show .pc{grid-template-columns:repeat(3,1fr)}.show .pb{font-size:15px;padding:6px}.show .pb i{height:84px}.show .pick{min-height:58px;font-size:18px}.show .chip{min-height:50px;font-size:17px;padding:8px 16px}.show .ph{width:58px;height:58px}.show .ph[data-a]{pointer-events:none}
+.show .hint.keep{display:block!important;margin-bottom:12px}body:not(.show) .only{display:none}.show{user-select:none;-webkit-user-select:none}.show input,.show textarea{user-select:text;-webkit-user-select:text}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}.gt{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 0 7px;overflow:hidden;font-size:14px;line-height:1.3}.gt i{display:block;aspect-ratio:1;background:#eee center/cover;margin-bottom:6px}.gt b{display:block;padding:0 4px}.gt small{color:var(--mut)}
+@media(min-width:900px) and (orientation:portrait){.show{zoom:1.8}}
 </style>
 </head>
 <body>
-<header><h1><b>HIT TILE</b> 상담 정리</h1><button class="sm" id="findStock">재고 찾기</button><button class="sm red" id="newOne">새 상담</button></header>
+<header><h1><b>HIT TILE</b> 상담 정리</h1><button class="sm only" id="callw" style="background:#fbe9e2;color:#a5371f;border-color:#fbe9e2;font-weight:700">직원 호출</button><button class="sm only" id="first">처음으로</button><button class="sm" id="findStock">재고 찾기</button><button class="sm red" id="newOne">새 상담</button></header>
 <main>
-<section><h2>업체 · 현장</h2><div class="g2">
+<section id="coSec"><h2>업체 · 현장</h2><div class="g2">
 <label class="w ac">업체<input id="company" autocomplete="off" placeholder="업체 이름 (개인 손님이면 성함)"><div class="acl" id="coList" hidden></div></label>
 <label class="w">현장<input id="site" autocomplete="off" placeholder="예: 동구 ○○아파트 101동 1001호"></label>
 <label>연락처<input id="contact" inputmode="tel" autocomplete="off"></label>
 <label>배송일<input id="date" type="date"></label></div></section>
 <section><h2>시공 위치와 타일</h2><p class="hint">상담 중에 적은 것은 <a href="../checklist/">상담 체크리스트</a>에서 「보낼 사진」을 누르면 그대로 넘어옵니다.</p><p class="hint" id="stMsg">재고표를 불러오는 중입니다</p><div class="chips" id="zoneChips"></div><div id="zones"></div></section>
-<section><h2>비슷한 제품으로 제안</h2><p class="hint">업체가 고른 제품과 우리가 대신 제안할 제품을 짝지으면 제안서에 나란히 들어갑니다. PC에서는 제품 사진을 캡처하고 붙여넣기 하면 빈칸부터 채워집니다.</p><div id="pairs"></div><button class="sm" id="addPr" style="margin-top:8px">+ 제품 한 쌍 추가</button></section>
+<section id="prSec"><h2>비슷한 제품으로 제안</h2><p class="hint">업체가 고른 제품과 우리가 대신 제안할 제품을 짝지으면 제안서에 나란히 들어갑니다. PC에서는 제품 사진을 캡처하고 붙여넣기 하면 빈칸부터 채워집니다.</p><div id="pairs"></div><button class="sm" id="addPr" style="margin-top:8px">+ 제품 한 쌍 추가</button></section>
 <section><label>메모 (업체에 보내는 글에도 들어갑니다)<textarea id="note" rows="3"></textarea></label></section>
 </main>
 <div class="bar"><button class="big" id="save">상담 목록에 저장</button><button class="big pri" id="send">정리해서 보내기</button></div>
@@ -75,9 +81,10 @@ button.b{min-height:32px;padding:4px 11px;border:1px solid transparent}button.b:
 <div class="sheet" id="out" hidden><div class="sh"><div class="ir"><h3>보내기</h3><button class="x" data-close aria-label="닫기">×</button></div></div><div class="sb">
 <div class="tabs"><button class="chip on" data-tab="p">보낼 사진</button><button class="chip" data-tab="c">보낼 글</button><button class="chip" data-tab="v">매입처 재고 문의</button></div>
 <div id="tabC"><p class="hint">카톡에 그대로 붙여 넣으면 됩니다. 여기서 고쳐도 됩니다.</p><textarea id="msg" rows="20" aria-label="업체에 보낼 글"></textarea><div style="display:grid;gap:8px;margin-top:10px"><button class="big pri" id="share">카톡 열어서 보내기</button><label>받는 분 전화번호<input id="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label><button class="big" id="sms">이 번호로 문자 보내기</button><button class="big" id="copy">글 복사</button><button class="big" id="photo">사진으로 정리한 화면 링크 복사</button></div></div>
-<div id="tabP" hidden><div style="display:grid;gap:8px;margin-bottom:12px"><button class="big pri" id="pShare">카톡으로 사진 보내기</button><button class="big" id="pSave">사진 저장</button><button class="big" id="pPdf">PDF로 저장</button></div><div id="pgs"></div></div>
+<div id="tabP" hidden><div style="display:grid;gap:8px;margin-bottom:12px"><button class="big pri" id="pShare">카톡으로 사진 보내기</button><button class="big" id="pSave">사진 저장</button><button class="big" id="pPdf">PDF로 저장</button></div><p class="hint keep only" id="shT" style="font-size:18px;color:var(--ink);font-weight:700">이렇게 정리했습니다. 맞으면 「마치기」를 눌러 주세요.</p><div id="pgs"></div></div>
 <div id="tabV" hidden></div></div></div>
 <input type="file" id="file" accept="image/*" hidden>
+<div id="callov" hidden><div>직원을 부르고 있습니다.<br>잠시만 기다려 주세요.<br><button class="big" id="callok">직원이 왔어요</button></div></div>
 <div id="toast" role="status" hidden></div>
 <script src="../appkey.js"></script>
 <script>
@@ -89,7 +96,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const Z=[['en','현관',[['entrance','바닥']]],['kt','주방',[['kitchen','벽']]],['vr','베란다',[['veranda','바닥']]],
 ['b1','공동욕실',[['commonWall','벽'],['commonFloor','바닥']]],['b2','안방욕실',[['masterWall','벽'],['masterFloor','바닥']]],
 ['fl','거실 바닥',[['floor','바닥']]],['aw','아트월',[['artwall','벽']]]];
-const TID={},NID={};let D=blank(),ITEMS=[],STOCK=null,IMG={},CO=[],target=null,only=false,sentId='';
+const SHOW=/[?&]show/.test(location.search),KIOSK=/[?&]kiosk/.test(location.search),FROM=/[?&]from=list/.test(location.search);if(SHOW)document.body.classList.add('show');
+const TID={},NID={},CAT=[];let D=blank(),ITEMS=[],STOCK=null,IMG={},CO=[],target=null,only=false,sentId='';
 function blank(){return{company:'',site:'',contact:'',date:'',note:'',z:{},cu:[],pr:[]}}
 const n0=s=>String(s??'').toLowerCase().replace(/[×x*]/g,'x').replace(/[\s·_\-()]/g,'');
 const nm=s=>n0(s).replace(/^(hh|hs|hv|ct|wt)(?=[가-힣])/,'').replace(/\d{2,4}x\d{2,4}(x\d+)?/g,''),sp=s=>(n0(s).match(/\d{2,4}x\d{2,4}/)||[''])[0];
@@ -104,8 +112,8 @@ const ST=[['','매입처 재고 확인 전'],['ok','매입처 재고 있음'],['
 const covered=i=>{const L=stockOf(i);return!!L&&sumQ(L)>0};
 /* ---- 그리기 ---- */
 const imgOf=i=>i&&(i.img||IMG[nm(i.name)+sp(i.spec||i.name)]||IMG[nm(i.name)])||'',bg=u=>u?` style="background-image:url('${esc(u)}')"`:'';
-function row(i,k,lb){const e=!i||!i.name;return`<div class="it" data-k="${k}"><div class="ir">${e?'':`<button class="ph" data-a="ph" aria-label="타일 사진 넣기"${bg(imgOf(i))}>${imgOf(i)?'':'사진<br>넣기'}</button>`}<button class="pick${e?' empty':''}" data-a="pick">${e?esc(lb)+' 타일 고르기':`${lb?esc(lb)+' · ':''}${esc(clean(i.name))}<small>${esc([specOf(i),i.vendor].filter(Boolean).join(' · ')||'직접 쓴 이름')}</small>`}</button>${e?'':'<button class="x" data-a="del" aria-label="타일 지우기">×</button>'}</div>${e?'':`<div class="bd">${stBadge(i)}${covered(i)?'':`<button class="b ${i.st||''}" data-a="st">${ST.find(s=>s[0]===(i.st||''))[1]}</button>`}</div>`}</div>`}
-const siteBox=(k,o)=>{const u=siteOf(k,o).u;return`<div class="ir" style="margin-top:8px"><button class="ph" style="width:96px;height:64px;background-size:cover${u?`;background-image:url('${esc(u)}')`:''}" data-site aria-label="시공사진 넣기">${u?'':'시공사진<br>넣기'}</button><span class="hint" style="margin:0;flex:1">${o.site?'직접 넣은 시공사진':u?'가지고 있는 시공사진을 붙였습니다. 누르면 바꿀 수 있습니다.':'제안서에 크게 들어갑니다'}</span>${o.site?'<button class="x" data-sdel aria-label="시공사진 빼기">×</button>':''}</div>`};
+function row(i,k,lb){const e=!i||!i.name;return`<div class="it" data-k="${k}"><div class="ir">${e?'':`<button class="ph" data-a="ph" aria-label="타일 사진 넣기"${bg(imgOf(i))}>${imgOf(i)?'':'사진<br>넣기'}</button>`}<button class="pick${e?' empty':''}" data-a="pick">${e?esc(lb)+' 타일 고르기':`${lb?esc(lb)+' · ':''}${esc(clean(i.name))}<small>${esc([specOf(i),SHOW?'':i.vendor].filter(Boolean).join(' · ')||'직접 쓴 이름')}</small>`}</button>${e?'':'<button class="x" data-a="del" aria-label="타일 지우기">×</button>'}</div>${e?'':`<div class="bd">${stBadge(i)}${covered(i)?'':`<button class="b ${i.st||''}" data-a="st">${ST.find(s=>s[0]===(i.st||''))[1]}</button>`}</div>`}</div>`}
+const siteBox=(k,o)=>{const u=siteOf(k,o).u;return`<div class="ir siteb" style="margin-top:8px"><button class="ph" style="width:96px;height:64px;background-size:cover${u?`;background-image:url('${esc(u)}')`:''}" data-site aria-label="시공사진 넣기">${u?'':'시공사진<br>넣기'}</button><span class="hint" style="margin:0;flex:1">${o.site?'직접 넣은 시공사진':u?'가지고 있는 시공사진을 붙였습니다. 누르면 바꿀 수 있습니다.':'제안서에 크게 들어갑니다'}</span>${o.site?'<button class="x" data-sdel aria-label="시공사진 빼기">×</button>':''}</div>`};
 // 눌러서 고르는 자재. t = 메모에 적히는 말, g = 같은 묶음에서는 하나만, z = 보이는 공간
 const PARTS=[{t:'기본 유가',g:'유가',z:'b1 b2 vr',h:x=>/유가/.test(x)&&/기본|50/.test(x),n:'기본 유가',s:'50파이',f:'t/yuga_basic.jpg'},
 {t:'라인 유가',g:'유가',z:'b1 b2 vr',h:x=>/유가/.test(x)&&/라인|도무스/.test(x),n:'도무스 라인 유가',s:'150×150',f:'t/yuga_line.jpg'},
@@ -155,9 +163,14 @@ let arm=null;function armed(b,m){if(arm===b)return arm=null,true;arm=b;toast(m);
 function coList(){const q=n0(D.company),L=q?CO.filter(c=>n0(c.name).includes(q)&&c.name!==D.company).slice(0,8):[];$('coList').hidden=!L.length;$('coList').innerHTML=L.map((c,i)=>`<button type="button" data-co="${i}">${esc(c.name)}</button>`).join('');[...$('coList').children].forEach((b,i)=>b.onclick=ev=>{ev.preventDefault();D.company=$('company').value=L[i].name;if(L[i].phone&&!D.contact)D.contact=$('contact').value=L[i].phone;$('coList').hidden=true;keep()})}
 $('company').onblur=()=>setTimeout(()=>$('coList').hidden=true,200);
 /* ---- 찾기 ---- */
-function openPick(t){target=t;$('pkT').textContent=t?'타일 찾기':'가창 재고 찾기';$('pkOnly').hidden=!t;$('picker').hidden=false;$('pkQ').value='';results();$('pkQ').focus()}
+function openPick(t){target=t;$('pkT').textContent=t?'타일 찾기':'가창 재고 찾기';$('pkOnly').hidden=!t||SHOW;if(SHOW){fc='';fz=''}$('picker').hidden=false;$('pkQ').value='';results();if(!SHOW)$('pkQ').focus()}
 $('pkOnly').onclick=()=>{only=!only;$('pkOnly').classList.toggle('on',only);results()};$('findStock').onclick=()=>openPick(null);
-function results(){const raw=$('pkQ').value.trim(),w=raw.split(/\s+/).map(n0).filter(Boolean),hit=i=>{const s=n0(i.name+' '+(i.spec||'')+' '+(i.vendor||'')+' '+(i.code||''));return w.every(x=>s.includes(x))||s.includes(n0(raw))};let L;
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',cho=s=>{const c=s.charCodeAt(0)-44032;return c>=0&&c<11172?CHO[c/588|0]:'영문'};let fz='',fc='';
+function grid(){const q=n0($('pkQ').value),C=CAT.slice().sort((a,b)=>(cho(a.name)==='영문')-(cho(b.name)==='영문')||a.name.localeCompare(b.name,'ko')),zs=['300×300','300×600','600×600','600×1200','800×800'],cs=[...new Set(C.map(i=>cho(i.name)))],L=C.filter(i=>(!fz||i.spec===fz)&&(!fc||cho(i.name)===fc)&&(!q||n0(i.name).includes(q)));
+ $('pkR').innerHTML=`<div class="chips" style="margin-bottom:8px">${zs.map(z=>`<button class="chip${fz===z?' on':''}" data-fz="${z}">${z}</button>`).join('')}</div><div class="chips" style="margin-bottom:12px">${cs.map(c=>`<button class="chip${fc===c?' on':''}" data-fc="${c}">${c}</button>`).join('')}</div>${q&&!L.length?`<button class="res" data-free><div><b>「${esc($('pkQ').value.trim())}」 그대로 넣기</b><small>사진은 없지만 이름으로 적어 둡니다</small></div></button>`:''}<div class="grid">${L.map((i,k)=>`<button class="gt" data-g="${k}"><i style="background-image:url('${esc(imgOf(i))}')"></i><b>${esc(i.name)}</b><small>${esc(i.spec)}</small></button>`).join('')}</div>`;
+ const put=i=>{target.o[target.k]={code:'',name:i.name,spec:i.spec||'',vendor:'',st:''};$('picker').hidden=true;draw()};
+ $('pkR').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fz){fz=fz===b.dataset.fz?'':b.dataset.fz;grid()}else if(b.dataset.fc){fc=fc===b.dataset.fc?'':b.dataset.fc;grid()}else if(b.dataset.g)put(L[b.dataset.g]);else if('free'in b.dataset)put({name:$('pkQ').value.trim()})}}
+function results(){if(SHOW){grid();return}const raw=$('pkQ').value.trim(),w=raw.split(/\s+/).map(n0).filter(Boolean),hit=i=>{const s=n0(i.name+' '+(i.spec||'')+' '+(i.vendor||'')+' '+(i.code||''));return w.every(x=>s.includes(x))||s.includes(n0(raw))};let L;
  if(!target){if(STOCK&&!STOCK.length){$('pkR').innerHTML='<p class="hint">가창 재고표가 아직 비어 있습니다.</p>';return}if(!STOCK){$('pkR').innerHTML='<p class="hint">재고표를 불러오지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.</p>';return}
   L=STOCK.filter(hit);$('pkR').innerHTML=(L.length?`<p class="hint">${L.length}개 품목</p>`:'<p class="hint">가창 재고표에 없습니다. 매입처에 확인해 주세요.</p>')+L.slice(0,150).map(r=>`<div class="res"><div><b>${esc(r.name)}</b><small>${esc([r.spec,r.source,r.memo].filter(Boolean).join(' · '))}</small></div><span class="b ok">${r.qty}${esc(r.unit||'')}</span></div>`).join('');return}
  L=ITEMS.filter(hit);if(!raw)L=L.filter(i=>sp(i.spec)||sp(i.name));if(only)L=L.filter(i=>sumQ(stockOf(i)||[])>0);const all=L.length;L=L.slice(0,60);
@@ -252,23 +265,32 @@ $('pPdf').onclick=async()=>{busy(true);try{down(new File([await pdf(await pages(
 /* ---- 저장 : 상담 체크리스트와 같은 시트 ---- */
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
 $('save').onclick=async()=>{const b=$('save');if(!D.company){toast('업체 이름을 먼저 적어 주세요');$('company').focus();return}if(!tiles().length&&!pairs().length){toast('고른 것이 아직 없습니다');return}
- if(sentId&&!armed(b,'이미 저장했습니다. 한 번 더 누르면 목록에 하나 더 생깁니다.'))return;b.disabled=true;b.textContent='저장하는 중';
+ if(!SHOW&&sentId&&!armed(b,'이미 저장했습니다. 한 번 더 누르면 목록에 하나 더 생깁니다.'))return;b.disabled=true;b.textContent='저장하는 중';
  try{const tile={};for(const[g,b,i,k]of tiles())if(k){const z=Z.find(z=>z[2].some(t=>t[0]===k));tile[k]={name:specOf(i)&&!sp(i.name)?label(i):i.name,grout:'',yuga:'',memo:D.z[z[0]].memo||'',label:g+(b?` (${b==='벽'?'벽체':b})`:'')}}
   const more=D.cu.filter(c=>c.label||c.t).map(c=>`${c.label||'다른 위치'}: ${c.t?label(c.t):'아직 안 정함'}${c.memo?' · '+c.memo:''}`);
-  const r=await post(LIST,{company:D.company,address:D.site,contact:D.contact,sitePw:'',deliveryDate:D.date,tileDate:D.date,ceramicDate:D.date,tile,fixture:{},note:[D.note.trim(),...more,...pairs().map(p=>'제안 '+pairLine(p).slice(2))].filter(Boolean).join('\n')});if(!r.success)throw Error(r.error||'');sentId=r.id;keep();toast('상담 목록에 저장했습니다')}
- catch(e){toast('저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.')}b.disabled=false;b.textContent=sentId?'저장됨':'상담 목록에 저장'};
+  const r=await post(LIST,{company:D.company,address:D.site,contact:D.contact,sitePw:'',deliveryDate:D.date,tileDate:D.date,ceramicDate:D.date,tile,fixture:{},note:[SHOW?'업체 · 매장 화면에서 직접 고름':'',D.note.trim(),...more,...pairs().map(p=>'제안 '+pairLine(p).slice(2))].filter(Boolean).join('\n')});if(!r.success)throw Error(r.error||'');sentId=r.id;keep();toast(SHOW?'접수했습니다. 정리해서 보내 드리겠습니다.':'상담 목록에 저장했습니다');if(SHOW)setTimeout(leave,2600)}
+ catch(e){toast('저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.')}b.disabled=SHOW&&!!sentId;b.textContent=SHOW?(sentId?'접수했습니다':'마치기'):sentId?'저장됨':'상담 목록에 저장'};
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3200)}
-let full=false;function keep(){const S=x=>localStorage.setItem('hitConsult',JSON.stringify({D:x,sentId}));try{S(D)}catch(e){try{S(JSON.parse(JSON.stringify(D,(k,v)=>k==='img'||k==='site'&&/^data:/.test(v)?'':v)))}catch(e){}if(!full){full=true;toast('사진이 많아 화면을 닫으면 사진은 남지 않습니다. 제안서를 먼저 저장해 주세요.')}}}
-function fill(){for(const k of['company','site','contact','date','note'])$(k).value=D[k]||'';$('save').textContent=sentId?'저장됨':'상담 목록에 저장';draw()}
+let full=false;function keep(){if(SHOW)return;const S=x=>localStorage.setItem('hitConsult',JSON.stringify({D:x,sentId}));try{S(D)}catch(e){try{S(JSON.parse(JSON.stringify(D,(k,v)=>k==='img'||k==='site'&&/^data:/.test(v)?'':v)))}catch(e){}if(!full){full=true;toast('사진이 많아 화면을 닫으면 사진은 남지 않습니다. 제안서를 먼저 저장해 주세요.')}}}
+function fill(){for(const k of['company','site','contact','date','note'])$(k).value=D[k]||'';if(!SHOW)$('save').textContent=sentId?'저장됨':'상담 목록에 저장';draw()}
 $('newOne').onclick=e=>{if(!armed(e.currentTarget,'지금 내용을 지우고 새로 시작하려면 한 번 더 누르세요'))return;D=blank();sentId='';fill();scrollTo(0,0)};
+/* ---- 매장 화면 : 첫 화면으로 · 손님이 떠나면 4분 뒤 지우고 처음으로 ---- */
+function leave(){D=blank();location.replace(FROM&&sentId?'../checklist/':'../bath/easy.html'+(KIOSK?'?kiosk':'')+(FROM?(KIOSK?'&':'?')+'from=list':''))}
+if(SHOW){document.querySelector('header h1').lastChild.textContent=' '+(D.company||'업체 상담');$('first').onclick=e=>{if(armed(e.currentTarget,'지금 내용을 지우고 처음으로 가려면 한 번 더 누르세요'))leave()};
+ let AC=null,BL=0;const bell=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[[880,0],[660,.28]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)})}catch(e){}};
+ $('callw').hidden=!KIOSK;$('callw').onclick=()=>{$('callov').hidden=false;bell();let n=0;clearInterval(BL);BL=setInterval(()=>{if(++n>20||$('callov').hidden)clearInterval(BL);else bell()},3000)};$('callok').onclick=()=>{$('callov').hidden=true;clearInterval(BL)};
+ const sv=$('save'),sd=$('send'),bar=document.querySelector('.bar');sv.textContent='마치기';sv.hidden=true;sd.textContent='다 골랐어요';$('note').parentNode.firstChild.textContent='더 하실 말씀';$('pkQ').placeholder='타일 이름을 쓰거나 아래에서 고르세요';
+ sd.addEventListener('click',()=>{if($('out').hidden)return;sv.hidden=!KIOSK;sv.classList.add('pri');sd.hidden=true;bar.style.zIndex=11;$('out').querySelector('h3').textContent='확인';if(!KIOSK){document.body.classList.add('phone');$('shT').textContent='이 사진을 히트타일 카카오톡으로 보내 주세요.';bar.hidden=true}});
+ $('out').querySelector('[data-close]').addEventListener('click',()=>{sv.hidden=true;sd.hidden=false;bar.hidden=false;bar.style.zIndex=''});
+ if(KIOSK){let I;const idle=()=>{clearTimeout(I);I=setTimeout(leave,240000)};for(const x of['pointerdown','keydown','scroll'])addEventListener(x,idle,{passive:true,capture:true});idle()}}
 /* ---- 시작 ---- */
 function load(o){const d={...blank(),...o};delete d.ex;if(!Array.isArray(d.cu))d.cu=[];d.pr=(Array.isArray(d.pr)?d.pr:[]).map(p=>{const h=o=>({name:String((o||{}).name||''),img:/^data:image\//.test((o||{}).img)?o.img:''});return{a:h(p.a),b:h(p.b)}});for(const k in d.z){const z=d.z[k];if(!z.t){delete d.z[k];continue}if(!/^data:image\//.test(z.site||''))delete z.site;if(z.memo==null)z.memo=[z.yuga,z.zen&&'젠다이 '+z.zen,z.pvc&&'PVC '+z.pvc,z.grout&&'메지 '+z.grout].filter(Boolean).join(', ')}return d}
-(()=>{const h=/^#c=([\w-]+)$/.exec(location.hash);try{if(h){const b=atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));if(o&&o.z){D=load(o);delete D.id;sentId=o.id?String(o.id):''}history.replaceState(null,'',location.pathname)}else{const s=JSON.parse(localStorage.getItem('hitConsult')||'null');if(s&&s.D&&s.D.z){D=load(s.D);sentId=s.sentId||''}}}catch(e){}fill()})();
+(()=>{const h=/^#c=([\w-]+)$/.exec(location.hash);try{if(h){const b=atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));if(o&&o.z){D=load(o);delete D.id;sentId=o.id?String(o.id):''}history.replaceState(null,'',location.pathname+location.search)}else if(SHOW){leave();return}else{const s=JSON.parse(localStorage.getItem('hitConsult')||'null');if(s&&s.D&&s.D.z){D=load(s.D);sentId=s.sentId||''}}}catch(e){}fill();if(SHOW)document.querySelector('header h1').lastChild.textContent=' '+(D.company||'업체 상담')})();
 function resolve(){for(const[,,i]of tiles()){if(i.code||i.vendor)continue;const L=ITEMS.filter(x=>x.code&&nm(x.name)===nm(i.name)&&(sp(x.spec)||sp(x.name))===sp(i.spec));if(L.length===1)Object.assign(i,{code:L[0].code,name:L[0].name,spec:L[0].spec||i.spec,vendor:L[0].vendor||''})}draw()}
-const api=a=>fetch(MAIN,{method:'POST',body:JSON.stringify({action:a})}).then(r=>r.json());
-fetch('../bath/easy/data.json').then(r=>r.json()).then(d=>{const B=new URL('../bath/',location.href).href;for(const t of d.T){const u=B+t[4];IMG[nm(t[1])+sp(t[3])]=u;IMG[nm(t[1])]=IMG[nm(t[1])]||u;TID[nm(t[1])+sp(t[3])]=t[0];(NID[nm(t[1])]=NID[nm(t[1])]||[]).push(t[0])}if(!ITEMS.length)ITEMS=d.T.map(t=>({name:t[1],spec:t[3]}))}).then(draw).catch(()=>{});
+const api=a=>SHOW?new Promise(()=>{}):fetch(MAIN,{method:'POST',body:JSON.stringify({action:a})}).then(r=>r.json());
+fetch('../bath/easy/data.json').then(r=>r.json()).then(d=>{const B=new URL('../bath/',location.href).href;for(const t of d.T){const u=B+t[4];IMG[nm(t[1])+sp(t[3])]=u;IMG[nm(t[1])]=IMG[nm(t[1])]||u;CAT.push({name:t[1],spec:t[3]});TID[nm(t[1])+sp(t[3])]=t[0];(NID[nm(t[1])]=NID[nm(t[1])]||[]).push(t[0])}if(!ITEMS.length)ITEMS=d.T.map(t=>({name:t[1],spec:t[3]}))}).then(draw).catch(()=>{});
 // 사무실 카탈로그에만 있는 타일 사진(흰 여백을 잘라 둔 것)
-fetch('tiles.json').then(r=>r.json()).then(L=>{const B=new URL('./',location.href).href;for(const[n,z,f]of L){IMG[nm(n)+sp(z)]=B+f;IMG[nm(n)]=IMG[nm(n)]||B+f}draw()}).catch(()=>{});
+fetch('tiles.json').then(r=>r.json()).then(L=>{const B=new URL('./',location.href).href;for(const[n,z,f]of L){IMG[nm(n)+sp(z)]=B+f;IMG[nm(n)]=IMG[nm(n)]||B+f;CAT.push({name:n,spec:z})}draw()}).catch(()=>{});
 fetch('https://docs.google.com/spreadsheets/d/e/2PACX-1vQgE_L-8dwsI0dR17jd3FMvZY7VdoL1WOYSkLlBwprxexHQ_A9hWl4k5V8Im2Ja7qVcmhkJ9l_JoV7a/pub?output=csv').then(r=>r.ok?r.text():'').then(t=>{SHOTS=csv(t).slice(1).filter(p=>/^https:\/\/i\.ibb\.co\//.test(p[4]||''));draw()}).catch(()=>{});
 api('list_item_master').then(r=>{if(r.ok&&r.items&&r.items.length){ITEMS=r.items.map(({code,name,spec,vendor,unit})=>({code,name,spec,vendor,unit}));resolve();if(!$('picker').hidden)results()}}).catch(()=>toast('품목 목록을 불러오지 못했습니다'));
 api('stock_list').then(r=>{if(!r.ok)throw 0;STOCK=r.items||[];$('stMsg').textContent=STOCK.length?`가창 재고 ${STOCK.length}개 품목을 불러왔습니다. 타일을 고르면 재고가 바로 나옵니다.`:'가창 재고표가 아직 비어 있어 재고가 나오지 않습니다. 「정리해서 보내기」 안의 「매입처 재고 문의」로 확인하세요.';draw();if(!$('picker').hidden)results()}).catch(()=>{$('stMsg').textContent='재고표를 불러오지 못했습니다. 새로고침해 주세요.'});

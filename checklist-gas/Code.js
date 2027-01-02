@@ -66,7 +66,8 @@ function doPost(e) {
       data.note || ''
     ]);
 
-    createOrderCalendarEvent_(data);
+    // 개인 손님이 매장 화면에서 혼자 고른 상담은 아직 발주가 아니므로 발주 달력에 넣지 않는다
+    if (!data.noEvent) createOrderCalendarEvent_(data);
 
     return ContentService
       .createTextOutput(JSON.stringify({ success: true, id: id }))

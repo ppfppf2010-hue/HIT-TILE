@@ -387,9 +387,10 @@
       <h3>상담 목록</h3>
       <div id="listStatus" class="status-msg"></div>
       <div id="consultationListContainer"><!-- JS로 렌더링 --></div>
+      <p style="margin:12px 0 0;text-align:right;"><a href="#" class="back-link" onclick="goToNewEntry(); return false;">표로 직접 적기 (현장비번 · 도기까지)</a></p>
     </div>
   </section>
-  <button class="fab-new" onclick="goToNewEntry()">+ 새 상담</button>
+  <button class="fab-new" onclick="location.href='../bath/easy.html?kiosk&from=list'">+ 새 상담</button>
 
   <!-- ===================== 입력 화면 ===================== -->
   <section id="view-input" class="view">

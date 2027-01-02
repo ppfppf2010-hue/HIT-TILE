@@ -28,6 +28,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #home .h1{font-size:clamp(34px,calc(var(--u)*8.2),94px)}#home .sub{color:#fff}
 #home .big{background:#fff;color:var(--ptd);min-height:clamp(70px,calc(var(--u)*15),170px);font-size:clamp(25px,calc(var(--u)*5.4),60px)}
 #home .pro{align-self:center;opacity:.85;font-size:15px;padding:10px;color:#fff}
+#home .two{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4 + 6px)}#home .two .big{flex-direction:column;gap:.15em;min-height:clamp(96px,calc(var(--u)*21),240px)}#home .two small{font-size:.5em;font-weight:700;color:var(--mut)}
+#who .ask{justify-content:flex-start;padding-top:calc(var(--u)*5)}#who label{display:flex;flex-direction:column;gap:.35em;font-weight:800;font-size:clamp(17px,calc(var(--u)*3),34px)}#who input{height:clamp(56px,calc(var(--u)*9.4),104px);border:3px solid var(--line);border-radius:16px;padding:0 .7em;background:#fff;font-size:clamp(19px,calc(var(--u)*3.6),40px);user-select:text;-webkit-user-select:text}#who [aria-invalid]{border-color:#c4412c}#werr{color:#b0351f;font-weight:800;min-height:1.4em;font-size:clamp(16px,calc(var(--u)*2.7),30px)}#who form{display:flex;flex-direction:column;gap:calc(var(--u)*2.6 + 6px)}
 /* 위 줄 */
 .top{display:flex;align-items:center;gap:10px;padding:max(10px,calc(var(--u)*1.6)) max(14px,calc(var(--u)*4));background:#fff;border-bottom:1px solid var(--line)}
 .top ol{list-style:none;padding:0;display:flex;gap:8px;flex:1;overflow:hidden;font-size:clamp(14px,calc(var(--u)*2.5),28px);font-weight:800;color:#9aa09f}
@@ -92,15 +94,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </head>
 <body>
 <section class="scr" id="home"><div class="pic p3" style="background-image:url(easy/room/home3.jpg)"></div><div class="pic p2" style="background-image:url(easy/room/home2.jpg)"></div><div class="pic p1" style="background-image:url(easy/room/home1.jpg)"></div><div class="shade"></div>
- <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
- <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
+ <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">어떻게 오셨나요? 눌러서 시작해 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
+ <div class="two"><button class="big" id="start" data-who="p">개인<small>우리 집을 고쳐요</small></button><button class="big" id="startc" data-who="c">업체<small>인테리어 하시는 분</small></button></div><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
+<section class="scr" id="who" hidden><div class="top"><ol><li class="on" id="wk"></li></ol><button class="call" data-call>직원 호출</button></div>
+ <div class="ask"><h1 class="h1" id="wt"></h1><form id="wf" novalidate autocomplete="off"><label><span id="wl"></span><input id="wn" autocomplete="off"></label><label id="wpl">연락처<input id="wp" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label><label>현장<input id="wa" autocomplete="off"></label><p id="werr" role="alert"></p></form><p class="sub" id="wnote"></p></div>
+ <div class="foot"><button class="big sec" id="wb" style="flex:1">← 처음으로</button><button class="big pri" id="wo" style="flex:2.2">다음</button></div></section>
 <section class="scr" id="q" hidden><div class="top"><ol id="crumb"></ol><button id="snd" hidden></button><button class="call" data-call>직원 호출</button></div>
  <div class="body" id="bd"><div class="stage" id="st" hidden></div><div class="ask" id="ask"></div></div>
  <div class="foot"><button class="big sec" id="back" style="flex:1">← 이전</button><button class="big pri" id="ok" style="flex:2.2"></button></div></section>
 <section class="scr" id="done" hidden><div class="top"><ol><li class="on">상담 내용 정리</li></ol><button class="call" data-call>직원 호출</button></div>
  <div class="ask"><h1 class="h1">이렇게 준비하겠습니다</h1><div class="list" id="list"></div></div>
  <div class="foot"><button class="big sec" id="again" style="flex:1">처음부터</button><button class="big pri" id="go" style="flex:2">견적 받기</button></div></section>
-<div class="ov" id="oq" hidden><div class="box"><h1 class="h1">휴대폰으로 찍어 주세요</h1><p class="sub">고르신 내용이 휴대폰에 그대로 열립니다. 견적 신청도 휴대폰에서 하시면 됩니다.</p><div id="qr"></div><button class="big pri" id="qok">다 했어요</button><button class="big sec" data-x>돌아가기</button></div></div>
+<div class="ov" id="oq" hidden><div class="box"><h1 class="h1" id="qt"></h1><p class="sub" id="qs"></p><div id="qr"></div><button class="big pri" id="qre" hidden>다시 접수하기</button><button class="big pri" id="qok">다 했어요</button><button class="big sec" data-x>돌아가기</button></div></div>
 <div class="ov" id="of" hidden><form class="box" id="form" novalidate><h1 class="h1">견적 신청</h1>
  <label>이름<input id="fn" autocomplete="name"></label><label>연락처<input id="ft" type="tel" inputmode="tel" autocomplete="tel"></label><label>현장 주소 (동네까지만 적어도 됩니다)<input id="fa" placeholder="예: 수성구 범어동"></label>
  <label>무엇이 필요하세요?<select id="fw"><option>자재만 구매</option><option>시공도 상담 원함</option></select></label><label>언제쯤 하실 예정이세요?<select id="fd"><option>1개월 안</option><option>1~3개월</option><option>3개월 이후</option><option>아직 미정</option></select></label>
@@ -108,8 +113,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  <button class="big pri" id="send">신청 글 복사하고 카톡 열기</button><button class="big sec" type="button" data-x>돌아가기</button></form></div>
 <div class="ov" id="oc" hidden style="z-index:8"><div class="box"><h1 class="h1">직원을 부르고 있습니다</h1><p class="sub" id="cmsg">잠시만 기다려 주세요. 곧 도와드리겠습니다.</p><button class="big pri" id="cok">직원이 왔어요</button></div></div>
 <div class="ov" id="oi" hidden style="z-index:9"><div class="box"><h1 class="h1">계속 상담하시겠어요?</h1><p class="sub"><b id="cnt">30</b>초 뒤 첫 화면으로 돌아갑니다.</p><button class="big pri" id="stay">계속할게요</button></div></div>
+<script src="../appkey.js"></script>
 <script>
-const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i),KIOSK=/[?&]kiosk/.test(location.search),FROM=/[?&]from=list/.test(location.search),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 if(KIOSK)$('pro').hidden=true;
 /* ===== 추천 목록 — 바꿀 때 여기만 고친다 ===== */
 const REC={
@@ -163,7 +169,7 @@ const O={rooms:()=>({t:'오늘 상담 필요한 곳은 어디인가요?',s:'여�
  'kt.size':()=>({t:'주방 타일, 크기는 뭘로 할까요?',s:'요새는 800각을 많이 하세요. 상부장과 하부장 사이에 딱 들어가서 가로줄이 안 생깁니다.',o:[['800×800','800각','','네, 800각으로 하겠습니다'],['600×600','600각','','네, 600각으로 하겠습니다'],['300×600','300×600','','네, 300×600으로 하겠습니다']].map(o=>[...o,'kt','ht191']),b:'추천',stack:1})};
 const tone=(r,k)=>({t:`${rn(r)} 타일, 어떤 색이 좋으세요?`,o:k.map(x=>[x,x==='iv'&&r!=='b'?'아이보리 톤':x==='gr'?'그레이 톤':TONE[x],'',`네, ${TONE[x]} 쪽으로 보여 드리겠습니다`,r[0]==='b'?'b':r,(r==='en'?REC.en[x].c:r==='vr'?REC.vr[x]:REC.b[x])[0]])});
 /* ===== 화면 ===== */
-const show=id=>{for(const s of['home','q','done'])$(s).hidden=s!==id};
+const show=id=>{for(const s of['home','who','q','done'])$(s).hidden=s!==id};
 function opt(k){const[r,p]=k.split('.');if(O[k])return O[k]();if(p==='tone')return tone(r,r[0]==='b'?['iv','gr','dk']:['iv','gr'])}
 function crumb(){const R=['en','kt','b1','b2','vr'].filter(r=>r==='b2'?S.two==='y'&&(S.rooms||[]).includes('b1'):(S.rooms||[]).includes(r)),c=step==='two'?'b1':step.split('.')[0],i=R.indexOf(c);$('crumb').innerHTML=R.length?R.map((r,j)=>`<li class="${j===i?'on':j<i&&step!=='two'?'ok':''}">${j<i&&step!=='two'?'✓ ':''}${rn(r)}</li>`).join(''):'<li class="on">상담 시작</li>'}
 function stage(t,r,g,sz){const e=$('st');e.innerHTML='';const ph=photos(t,r),b=r[0]==='b';
@@ -226,13 +232,31 @@ function text(c){const A=[];for(const r of zones()){const t=tl(eff(r,'tile')),z=
   if(r[0]==='b')for(const p of['basin','toilet','tap','cab','drain']){const v=eff(r,p);if(p==='drain')A.push(`- 유가: ${v==='d2'?'도무스 라인 유가 150×150':'기본 유가 50파이'} → 1개`);else{const o=fx(GN[p][0],v);A.push(`- ${GN[p][1]}: ${p==='cab'?'히든바스 ':''}${o[1]}${o[2]?` [${o[2]}]`:''} → 1${p==='tap'?'세트':'개'}`);if(p==='cab'&&o[5]!==1.2)A.push('거울: 상담 필요')}}A.push('')}
  return `[타일 상담 견적 요청]\n${c}\n\n${A.join('\n')}\n이대로 견적 부탁드립니다. (매장 상담 화면에서 고름 · 수량은 실측 후 확정)`}
 /* ===== 첫 화면 · 견적 · 직원 호출 ===== */
-function home(){clearTimeout(tm);$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();hush();if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
-$('start').onclick=()=>{S={};edit='';ready.then(()=>go('rooms')).catch(()=>{$('start').textContent='다시 눌러 주세요';location.reload()})};$('again').onclick=home;
+function home(){clearTimeout(tm);WHO={};SAVED='';$('wf').reset();$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();hush();if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
+/* 개인 · 업체를 고르고 이름과 현장을 적는다. 적은 것(WHO)은 QR · 주소에 넣지 않고 첫 화면으로 가면 지운다 */
+let WHO={},SAVED='';
+function who(k){WHO={k};const c=k==='c';$('wk').textContent=c?'업체':'개인';$('wt').textContent=c?'업체와 현장을 적어 주세요':'성함과 현장을 적어 주세요';$('wl').textContent=c?'업체 이름':'성함';$('wpl').hidden=c;$('wa').placeholder=c?'예: 수성구 ○○아파트 101동 1001호':'예: 수성구 범어동 ○○아파트';$('wnote').textContent=c?'':'적어 주신 성함, 연락처, 현장은 상담과 견적 안내에만 쓰고, 원하시면 지워 드립니다.';$('wo').textContent=c?'타일 고르기':'동의하고 상담 시작';$('wf').reset();$('werr').textContent='';$('wf').querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));show('who');speak($('wt').textContent)}
+$('start').onclick=()=>who('p');$('startc').onclick=()=>who('c');$('wb').onclick=()=>home();
+$('wf').oninput=e=>{e.target.removeAttribute('aria-invalid');$('werr').textContent=''};$('wf').onsubmit=e=>{e.preventDefault();whoOk()};$('wo').onclick=whoOk;
+function whoOk(){const v=i=>$(i).value.trim(),c=WHO.k==='c',bad=[['wn',!v('wn')],['wp',!c&&!/^0\d{8,10}$/.test(v('wp').replace(/\D/g,''))],['wa',!v('wa')]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('werr').textContent={wn:c?'업체 이름을 적어 주세요.':'성함을 적어 주세요.',wp:'연락처를 확인해 주세요.',wa:'현장을 적어 주세요.'}[bad[0][0]];$(bad[0][0]).focus();return}
+ WHO={k:WHO.k,name:v('wn'),tel:c?'':v('wp'),site:v('wa')};document.activeElement&&document.activeElement.blur();
+ if(c){const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({company:WHO.name,site:WHO.site,z:{}})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');location.href='../consult/index.html?show'+(KIOSK?'&kiosk':'')+(FROM?'&from=list':'')+'#c='+b;return}
+ S={};edit='';ready.then(()=>go('rooms')).catch(()=>{$('werr').textContent='화면을 불러오지 못했습니다. 다시 눌러 주세요.';setTimeout(()=>location.reload(),1500)})}
+/* 상담 목록(상담 체크리스트 시트)에 쌓기 : 매장 화면에서만 */
+const LIST='https://script.google.com/macros/s/AKfycbyGTRMKSfiTQvhAeFDH0BUtFYjhaLal8ba_S9rFGDi2JhiRn49Dp4OR7tQ3GGkmeHze/exec';
+function record(){const tile={},fixture={},put=(k,r,l)=>{const t=tl(eff(r,'tile')),d=eff(r,'drain');tile[k]={name:t[1]+' '+szOf(r,t),grout:'',yuga:d?(d==='d2'?'라인 유가':'기본 유가'):'',memo:'',label:l}};
+ for(const r of zones()){if(r==='en')put('entrance',r,'현관');else if(r==='kt')put('kitchen',r,'주방');else if(r==='vr')put('veranda',r,'베란다');else{const m=r==='b2',n=m?'안방욕실':'공동욕실';put(m?'masterWall':'commonWall',r,n+' (벽체)');put(m?'masterFloor':'commonFloor',r,n+' (바닥)');const g=(p)=>{const o=fx(GN[p][0],eff(r,p));return o?o[1]+(o[2]?' '+o[2].split(' · ')[0]:''):''},tap=g('tap');fixture[m?'master':'common']={toilet:g('toilet'),sink:g('basin'),sinkFaucet:tap,showerFaucet:tap,cabinet:g('cab')}}}
+ return{company:WHO.name,address:WHO.site,contact:WHO.tel,sitePw:'',deliveryDate:'',tileDate:'',ceramicDate:'',tile,fixture,noEvent:true,note:'개인 손님 · 매장 화면에서 직접 고름'}}
+async function submit(){const b=JSON.stringify(record());if(SAVED===b)return true;try{const r=await(await fetch(LIST,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:b})).json();if(!r.success)return false;SAVED=b;return true}catch(e){return false}}
+$('again').onclick=home;
 const enc=()=>btoa(JSON.stringify(S)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function load(){const m=/^#s=([\w-]+)$/.exec(location.hash);if(!m)return false;try{const o=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));if(!Array.isArray(o.rooms)||!o.rooms.length)return false;S=o;for(const k of flow()){const v=S[k],p=k.split('.')[1];if(v===undefined)return S={},false;if(p==='tile'&&!tl(v)||GN[p]&&(p==='drain'?!DR.some(d=>d[0]===v):!fx(GN[p][0],v)))return S={},false}done();return true}catch(e){S={};return false}}
 const script=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=n;document.head.append(s)});
-$('go').onclick=async()=>{if(!KIOSK){$('of').hidden=false;return}$('oq').hidden=false;speak('휴대폰으로 큐알을 찍어 주세요.');$('qr').textContent='';try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent='QR을 만들지 못했습니다. 직원 호출을 눌러 주세요.'}};
-$('qok').onclick=home;
+$('go').onclick=async()=>{if(!KIOSK){$('fn').value=WHO.name||'';$('ft').value=WHO.tel||'';$('fa').value=WHO.site||'';$('of').hidden=false;return}
+ const g=$('go');if(g.disabled)return;g.disabled=true;g.textContent='접수하는 중';const ok=WHO.name?await submit():true;g.disabled=false;g.textContent=GOT;if($('done').hidden)return;
+ $('qt').textContent=ok?'접수했습니다':'접수하지 못했습니다';$('qs').textContent=ok?'고르신 내용을 정리해서 연락드리겠습니다. 휴대폰으로도 보시려면 아래를 찍어 주세요.':'인터넷이 잠시 끊긴 것 같습니다. 다시 눌러 보시고, 안 되면 직원을 불러 주세요.';$('qre').hidden=ok;$('qok').hidden=!ok;$('oq').hidden=false;$('qr').textContent='';$('qr').hidden=!ok;if(!ok)return;speak($('qt').textContent);try{if(!window.QRCode)await script('easy/qrcode.min.js');new QRCode($('qr'),{text:location.origin+location.pathname+'#s='+enc(),width:520,height:520,correctLevel:QRCode.CorrectLevel.L})}catch(e){$('qr').textContent=''}};
+const GOT=KIOSK?'이대로 접수하기':'견적 받기';$('go').textContent=GOT;$('qre').onclick=()=>$('go').click();
+$('qok').onclick=()=>{if(FROM){location.href='../checklist/';return}home()};
 $('form').addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');$('err').textContent=''});
 $('form').onsubmit=async e=>{e.preventDefault();const f=i=>$(i).value.trim(),bad=[['fn',!f('fn')],['ft',f('ft').replace(/\D/g,'').length<9]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent='이름과 연락처를 확인해 주세요.';$(bad[0][0]).focus();return}
  const t=text([['이름',f('fn')],['연락처',f('ft')],['현장',f('fa')],['필요',f('fw')],['시기',f('fd')]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n'));let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(y){}a.remove()}
