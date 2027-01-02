@@ -115,7 +115,7 @@ if(KIOSK)$('pro').hidden=true;
 const REC={
  en:{iv:{c:['ht018','va6'],v:['ht257','ht250']},gr:{c:['ht248','ht094'],v:['ht248','ht094']}},
  kt:{'800×800':['ht061','ht063','sicoiv'],'600×600':['ht267','ht138','ht018'],'300×600':['hhw36_073','hhw36_223','hhw36_063']},
- b:{iv:['ht257','ht043','epic6601','aurorabe'],gr:['epic6604','ht248'],dk:['ht139','ht287']},
+ b:{iv:['ht257','ht043','epic6601','aurorabe'],gr:['epic6604','ht_stonechat','ht248'],dk:['ht139','ht287']},
  vr:{iv:['glam3','ht227'],gr:['sendre3','ht124']},
  basin:['plat_round_semi','std_plat_semi'],toilet:['std_wave_s2_eco','plat'],faucet:['rv_satin','rv_chrome','rv_graph'],cab:['h1820','h1926','h1817']};
 // 2층에 전시된 도기만 「더 보기」에 나온다(비어 있으면 추천만 나오고 나머지는 직원 호출)
@@ -128,7 +128,7 @@ fits=(z,x)=>z==='기타'?!(x in SZP):z===x;
 const RM='easy/room/',CP={'en.tone':{iv:'en_iv',gr:'en_gr'},'en.feel.iv':{c:'en_iv_c',v:'en_iv_v'},'en.feel.gr':{c:'en_gr_c',v:'en_gr_v'},'kt.size':{'800×800':'gp_a','600×600':'kt600','300×600':'kt36'},'b.tone':{iv:'b_iv',gr:'b_gr',dk:'b_dk'},'vr.tone':{iv:'vr_iv',gr:'vr_gr'}},
 cp=(k,v)=>{const m=CP[k==='en.feel'?k+'.'+(S['en.tone']||'iv'):k.replace(/^b\d/,'b')];return m&&m[v]?`url(${RM}${m[v]}.jpg)`:''},
 // 추천 타일의 실제 시공 사진 [사진, 사진 속 크기, 촬영 업체]
-LP={'en.ht018':[['en_iv_c','600×600'],['en_iv','600×600']],'en.ht257':[['en1200b','600×1200']],'b.ht043':[['so_c'],['so_a'],['so_b']],'b.epic6604':[['e4_c'],['e4_b'],['e4_a']],'b.ht257':[['ib_a'],['ib_b'],['ib_c']],'en.ht208':[['en1200b','600×1200']],'en.ht250':[['en_iv_v','600×1200']],'kt.ht061':[['gp_a'],['gp_b'],['gp_c']],'kt.ht207':[['gp_a'],['gp_b'],['gp_c']],'kt.ht063':[['gr_b'],['gr_a'],['gr_c']],'kt.ht206':[['gr_b'],['gr_a'],['gr_c']],'kt.sicoiv':[['sc_d','','온유디자인'],['sc_a','','온유디자인'],['sc_b','','온유디자인']]};
+LP={'en.ht018':[['en_iv_c','600×600'],['en_iv','600×600']],'en.ht257':[['en1200b','600×1200']],'b.ht043':[['so_c'],['so_a'],['so_b']],'b.ht_stonechat':[['sc_w1'],['sc_w2'],['sc_w3']],'b.epic6604':[['e4_c'],['e4_b'],['e4_a']],'b.ht257':[['ib_a'],['ib_b'],['ib_c']],'en.ht208':[['en1200b','600×1200']],'en.ht250':[['en_iv_v','600×1200']],'kt.ht061':[['gp_a'],['gp_b'],['gp_c']],'kt.ht207':[['gp_a'],['gp_b'],['gp_c']],'kt.ht063':[['gr_b'],['gr_a'],['gr_c']],'kt.ht206':[['gr_b'],['gr_a'],['gr_c']],'kt.sicoiv':[['sc_d','','온유디자인'],['sc_a','','온유디자인'],['sc_b','','온유디자인']]};
 const GR=[['200','백색','#efede8'],['249','베이지','#d3c5ad'],['273','그레이','#b3b2ad'],['211','다크그레이','#6d6e6c'],['205','다크코코아','#5b4a3e']];
 const RN={en:'현관',kt:'주방',b1:'욕실',b2:'안방욕실',vr:'베란다'},TONE={iv:'아이보리 · 베이지',gr:'그레이',dk:'다크'},SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vQgE_L-8dwsI0dR17jd3FMvZY7VdoL1WOYSkLlBwprxexHQ_A9hWl4k5V8Im2Ja7qVcmhkJ9l_JoV7a/pub?output=csv';
 let T={},TL=[],F={},PH=[],S={},step='',edit='',look=null,tm=0;
