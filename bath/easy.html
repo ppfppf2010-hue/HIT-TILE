@@ -28,7 +28,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #home .h1{font-size:clamp(34px,calc(var(--u)*8.2),94px)}#home .sub{color:#fff}
 #home .big{background:#fff;color:var(--ptd);min-height:clamp(70px,calc(var(--u)*15),170px);font-size:clamp(25px,calc(var(--u)*5.4),60px)}
 #home .pro{align-self:center;opacity:.85;font-size:15px;padding:10px;color:#fff}
-#home .two{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4 + 6px)}#home .two .big{flex-direction:column;gap:.15em;min-height:clamp(96px,calc(var(--u)*21),240px)}#home .two small{font-size:.5em;font-weight:700;color:var(--mut)}
 #who .ask{justify-content:flex-start;padding-top:calc(var(--u)*5)}#who label{display:flex;flex-direction:column;gap:.35em;font-weight:800;font-size:clamp(17px,calc(var(--u)*3),34px)}#who input{height:clamp(56px,calc(var(--u)*9.4),104px);border:3px solid var(--line);border-radius:16px;padding:0 .7em;background:#fff;font-size:clamp(19px,calc(var(--u)*3.6),40px);user-select:text;-webkit-user-select:text}#who [aria-invalid]{border-color:#c4412c}#werr{color:#b0351f;font-weight:800;min-height:1.4em;font-size:clamp(16px,calc(var(--u)*2.7),30px)}#who form{display:flex;flex-direction:column;gap:calc(var(--u)*2.6 + 6px)}
 /* 위 줄 */
 .top{display:flex;align-items:center;gap:10px;padding:max(10px,calc(var(--u)*1.6)) max(14px,calc(var(--u)*4));background:#fff;border-bottom:1px solid var(--line)}
@@ -94,11 +93,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </head>
 <body>
 <section class="scr" id="home"><div class="pic p3" style="background-image:url(easy/room/home3.jpg)"></div><div class="pic p2" style="background-image:url(easy/room/home2.jpg)"></div><div class="pic p1" style="background-image:url(easy/room/home1.jpg)"></div><div class="shade"></div>
- <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">어떻게 오셨나요? 눌러서 시작해 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
- <div class="two"><button class="big" id="start" data-who="p">개인<small>우리 집을 고쳐요</small></button><button class="big" id="startc" data-who="c">업체<small>인테리어 하시는 분</small></button></div><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
-<section class="scr" id="who" hidden><div class="top"><ol><li class="on" id="wk"></li></ol><button class="call" data-call>직원 호출</button></div>
- <div class="ask"><h1 class="h1" id="wt"></h1><form id="wf" novalidate autocomplete="off"><label><span id="wl"></span><input id="wn" autocomplete="off"></label><label id="wpl">연락처<input id="wp" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label><label>현장<input id="wa" autocomplete="off"></label><p id="werr" role="alert"></p></form><p class="sub" id="wnote"></p></div>
- <div class="foot"><button class="big sec" id="wb" style="flex:1">← 처음으로</button><button class="big pri" id="wo" style="flex:2.2">다음</button></div></section>
+ <div class="in"><h1 class="h1">타일 상담,<br>혼자서도 됩니다</h1><p class="sub">현관부터 욕실까지 순서대로 여쭤볼게요. 화면만 눌러 주세요.<br><small style="opacity:.8;font-size:.72em">안내 음성은 AI 목소리입니다</small></p>
+ <button class="big" id="start">상담 시작하기</button><a class="pro" id="pro" href="index.html?pro">인테리어 업체용 상세 설계</a></div></section>
+<section class="scr" id="who" hidden><div class="top"><ol><li class="on">상담 시작</li></ol><button class="call" data-call>직원 호출</button></div>
+ <div class="ask"><h1 class="h1" id="wt">성함과 현장을 적어 주세요</h1><form id="wf" novalidate autocomplete="off"><label>성함 또는 업체 이름<input id="wn" autocomplete="off"></label><label>연락처 (업체는 안 적으셔도 됩니다)<input id="wp" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000"></label><label>현장<input id="wa" autocomplete="off" placeholder="예: 수성구 범어동 ○○아파트"></label><p id="werr" role="alert"></p></form><p class="sub">적어 주신 내용은 상담과 견적 안내에만 쓰고, 원하시면 지워 드립니다.</p></div>
+ <div class="foot"><button class="big sec" id="wb" style="flex:1">← 처음으로</button><button class="big pri" id="wo" style="flex:2.2">동의하고 상담 시작</button></div></section>
 <section class="scr" id="q" hidden><div class="top"><ol id="crumb"></ol><button id="snd" hidden></button><button class="call" data-call>직원 호출</button></div>
  <div class="body" id="bd"><div class="stage" id="st" hidden></div><div class="ask" id="ask"></div></div>
  <div class="foot"><button class="big sec" id="back" style="flex:1">← 이전</button><button class="big pri" id="ok" style="flex:2.2"></button></div></section>
@@ -234,20 +233,18 @@ function text(c){const A=[];for(const r of zones()){const t=tl(eff(r,'tile')),z=
  return `[타일 상담 견적 요청]\n${c}\n\n${A.join('\n')}\n이대로 견적 부탁드립니다. (매장 상담 화면에서 고름 · 수량은 실측 후 확정)`}
 /* ===== 첫 화면 · 견적 · 직원 호출 ===== */
 function home(){clearTimeout(tm);WHO={};SAVED='';$('wf').reset();$('say')?.remove();S={};edit='';look=null;for(const o of['oq','of','oc','oi'])$(o).hidden=true;$('form').reset();hush();if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('home')}
-/* 개인 · 업체를 고르고 이름과 현장을 적는다. 적은 것(WHO)은 QR · 주소에 넣지 않고 첫 화면으로 가면 지운다 */
+/* 이름과 현장을 적고 시작한다. 적은 것(WHO)은 QR · 주소에 넣지 않고 첫 화면으로 가면 지운다 */
 let WHO={},SAVED='';
-function who(k){WHO={k};const c=k==='c';$('wk').textContent=c?'업체':'개인';$('wt').textContent=c?'업체와 현장을 적어 주세요':'성함과 현장을 적어 주세요';$('wl').textContent=c?'업체 이름':'성함';$('wpl').hidden=c;$('wa').placeholder=c?'예: 수성구 ○○아파트 101동 1001호':'예: 수성구 범어동 ○○아파트';$('wnote').textContent=c?'':'적어 주신 성함, 연락처, 현장은 상담과 견적 안내에만 쓰고, 원하시면 지워 드립니다.';$('wo').textContent=c?'타일 고르기':'동의하고 상담 시작';$('wf').reset();$('werr').textContent='';$('wf').querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));show('who');speak($('wt').textContent)}
-$('start').onclick=()=>who('p');$('startc').onclick=()=>who('c');$('wb').onclick=()=>home();
+$('start').onclick=()=>{WHO={};$('wf').reset();$('werr').textContent='';$('wf').querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));show('who');speak($('wt').textContent)};$('wb').onclick=()=>home();
 $('wf').oninput=e=>{e.target.removeAttribute('aria-invalid');$('werr').textContent=''};$('wf').onsubmit=e=>{e.preventDefault();whoOk()};$('wo').onclick=whoOk;
-function whoOk(){const v=i=>$(i).value.trim(),c=WHO.k==='c',bad=[['wn',!v('wn')],['wp',!c&&!/^0\d{8,10}$/.test(v('wp').replace(/\D/g,''))],['wa',!v('wa')]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('werr').textContent={wn:c?'업체 이름을 적어 주세요.':'성함을 적어 주세요.',wp:'연락처를 확인해 주세요.',wa:'현장을 적어 주세요.'}[bad[0][0]];$(bad[0][0]).focus();return}
- WHO={k:WHO.k,name:v('wn'),tel:c?'':v('wp'),site:v('wa')};document.activeElement&&document.activeElement.blur();
- if(c){const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({company:WHO.name,site:WHO.site,z:{}})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');location.href='../consult/index.html?show'+(KIOSK?'&kiosk':'')+(FROM?'&from=list':'')+'#c='+b;return}
+function whoOk(){const v=i=>$(i).value.trim(),bad=[['wn',!v('wn')],['wp',v('wp')&&!/^0\d{8,10}$/.test(v('wp').replace(/\D/g,''))],['wa',!v('wa')]].filter(x=>x[1]);if(bad.length){for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('werr').textContent={wn:'성함 또는 업체 이름을 적어 주세요.',wp:'연락처를 확인해 주세요.',wa:'현장을 적어 주세요.'}[bad[0][0]];$(bad[0][0]).focus();return}
+ WHO={name:v('wn'),tel:v('wp'),site:v('wa')};document.activeElement&&document.activeElement.blur();
  S={};edit='';ready.then(()=>go('rooms')).catch(()=>{$('werr').textContent='화면을 불러오지 못했습니다. 다시 눌러 주세요.';setTimeout(()=>location.reload(),1500)})}
 /* 상담 목록(상담 체크리스트 시트)에 쌓기 : 매장 화면에서만 */
 const LIST='https://script.google.com/macros/s/AKfycbyGTRMKSfiTQvhAeFDH0BUtFYjhaLal8ba_S9rFGDi2JhiRn49Dp4OR7tQ3GGkmeHze/exec';
 function record(){const tile={},fixture={},put=(k,r,l)=>{const t=tl(eff(r,'tile')),d=eff(r,'drain');tile[k]={name:t[1]+' '+szOf(r,t),grout:'',yuga:d?(d==='d2'?'라인 유가':'기본 유가'):'',memo:'',label:l}};
  for(const r of zones()){if(r==='en')put('entrance',r,'현관');else if(r==='kt')put('kitchen',r,'주방');else if(r==='vr')put('veranda',r,'베란다');else{const m=r==='b2',n=m?'안방욕실':'공동욕실';put(m?'masterWall':'commonWall',r,n+' (벽체)');put(m?'masterFloor':'commonFloor',r,n+' (바닥)');const g=(p)=>{const o=fx(GN[p][0],eff(r,p));return o?o[1]+(o[2]?' '+o[2].split(' · ')[0]:''):''},tap=g('tap');fixture[m?'master':'common']={toilet:g('toilet'),sink:g('basin'),sinkFaucet:tap,showerFaucet:tap,cabinet:g('cab')}}}
- return{company:WHO.name,address:WHO.site,contact:WHO.tel,sitePw:'',deliveryDate:'',tileDate:'',ceramicDate:'',tile,fixture,noEvent:true,note:'개인 손님 · 매장 화면에서 직접 고름'}}
+ return{company:WHO.name,address:WHO.site,contact:WHO.tel,sitePw:'',deliveryDate:'',tileDate:'',ceramicDate:'',tile,fixture,noEvent:true,note:'매장 화면에서 직접 고름'}}
 // 휴대폰(QR로 연 화면)에서만 : 상담서 PDF는 상담 정리 화면이 만든다
 const TV=/web0s|webos/i.test(navigator.userAgent);/* 스탠바이미에는 파일이 저장되지 않으므로 QR로만 */
 $('dlf').hidden=KIOSK;const sheet=()=>{const b=record(),z={},P={entrance:'en',kitchen:'kt',veranda:'vr',commonWall:'b1',commonFloor:'b1',masterWall:'b2',masterFloor:'b2'},FL={toilet:'양변기',sink:'세면대',sinkFaucet:'세면 수전 · 샤워 수전',cabinet:'욕실장'};for(const k in b.tile){const t=b.tile[k],q=z[P[k]]=z[P[k]]||{t:{},memo:t.yuga};q.t[k]={name:t.name}}for(const f in b.fixture)z[f==='common'?'b1':'b2'].memo=[z[f==='common'?'b1':'b2'].memo,...Object.keys(FL).filter(k=>b.fixture[f][k]).map(k=>FL[k]+' '+b.fixture[f][k])].filter(Boolean).join(', ');
