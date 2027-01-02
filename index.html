@@ -94,6 +94,7 @@
         const menuData = [
             { id: 'confirm', title: '대표님 확인', category: 'owner', desc: '클라우드가 여쭙는 것 · 부탁 — 누르고 적으면 바로 저장', url: BASE + 'confirm/', icon: '✅', badge: '대표님' },
             { id: 'office', title: 'AI 사무실', category: 'owner', desc: '직원들이 지금 무슨 일을 하는지 — 움직이는 도트 그림 사무실', url: BASE + 'office/', icon: '🏢', badge: '대표님' },
+            { id: 'consult', title: '상담 정리', category: 'consult', desc: '고른 타일 · 수량 · 가창 재고를 한 화면에서 → 업체에 보낼 글 · 매입처 재고 문의', url: BASE + 'consult/', icon: '📝', badge: '사무실' },
             { id: 'checklist', title: '상담 체크리스트', category: 'consult', desc: '상담 기록 · 고객 리포트(A4) · 수량계산 · 판매등록 연결', url: BASE + 'checklist/', icon: '📋', badge: '사무실' },
             { id: 'tilecalc', title: '타일량 계산기', category: 'consult', desc: '공간별 박스 · 압착 · 본드 · 에폭시 · 몰탈 → 판매등록', url: BASE + 'tile-calc/', icon: '📐', badge: '사무실' },
             { id: 'catalog', title: '시공사진 카탈로그', category: 'photo', desc: '고객에게 보여주는 시공 사례 갤러리', url: 'https://hittile.store/', icon: '🖼️', badge: '고객용' },
@@ -110,6 +111,7 @@
 
         // 최근 업데이트 — 새로 바뀐 게 있으면 맨 위에 추가한다(첫 줄이 상단 배너에 나옴)
         const updates = [
+            { tag: 'NEW', date: '01/02', title: '상담 정리', body: '2층에서 고르면서 가창 재고를 바로 보고, 빠진 것을 확인해 업체에 카톡으로 정리해 보냄. 저장하면 상담 체크리스트에 쌓임', link: BASE + 'consult/' },
             { tag: 'NEW', date: '11/25', title: 'AI 사무실', body: '직원 책상마다 지금 하는 일이 말풍선으로. 대표님 확인 대기 수 · 오늘 확정한 전표 수도 한눈에', link: BASE + 'office/' },
             { tag: 'NEW', date: '11/24', title: '대표님 확인 화면', body: '클라우드 질문 · 부탁을 카드로. 선택 · 답변 · 완료 체크가 바로 저장되고 클라우드에 자동으로 알려짐', link: BASE + 'confirm/' },
             { tag: 'NEW', date: '10/29', title: '상담 고객 리포트 (A4 출력)', body: '상담체크리스트에서 고르신 타일 · 도기를 사진 카드로 정리해 출력. 타일 1장 · 도기 1장', link: BASE + 'checklist/' },
